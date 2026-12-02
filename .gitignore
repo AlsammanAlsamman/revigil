@@ -1,0 +1,31 @@
+# Manuscripts under review are confidential: never commit a workspace, article or review.
+articles/
+reviews/
+private/
+revigil-demo/
+*.pdf
+*.docx
+*.doc
+*.xlsx
+*.csv
+*.zip
+*.eml
+
+# Python / build
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.claude/settings.local.json
+brainny-out/
+benchmarks/run.log
+build-exe.log
+build-pkg.log

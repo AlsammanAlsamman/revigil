@@ -1,0 +1,33 @@
+{
+  "id": "YYYY-MM-journal-shorttopic",
+  "title": "",
+  "journal": "",
+  "manuscript_id": null,
+  "authors": [],
+  "field": "",
+  "species": null,
+  "keywords": [],
+  "study_summary": {
+    "main_claims": []
+  },
+  "abstract": "",
+  "status": "awaiting-manuscript",
+  "current_round": 1,
+  "rounds": [
+    {
+      "round": 1,
+      "manuscript_version": "1.0",
+      "invite_accepted": "YYYY-MM-DD",
+      "due_date": "YYYY-MM-DD",
+      "folder": "round-1",
+      "manuscript_files": [],
+      "reviewer_notes": "round-1/reviewer-notes.md",
+      "review_file": null,
+      "review_submitted": null,
+      "recommendation": null,
+      "editor_decision": null
+    }
+  ],
+  "lessons_added": [],
+  "notes": ""
+}

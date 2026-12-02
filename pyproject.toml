@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling>=1.24"]
+build-backend = "hatchling.build"
+
+[project]
+name = "revigil"
+dynamic = ["version"]
+description = "Keep watch over your peer reviews: review mail, Web of Science credit, data-integrity and reference checks, and local AI that never sends a manuscript to the cloud."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Alsamman Alsamman" }]
+keywords = ["peer review", "research integrity", "data fabrication", "reviewer", "Web of Science", "local AI", "ollama", "statcheck", "GRIM"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Environment :: Win32 (MS Windows)",
+  "Intended Audience :: Science/Research",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering",
+  "Topic :: Communications :: Email",
+]
+dependencies = [
+  "keyring>=24",
+  "platformdirs>=4",
+  "requests>=2.31",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pillow>=10.0",
+  "pymupdf>=1.24",
+  "python-docx>=1.1",
+  "openpyxl>=3.1",
+  "python-pptx>=0.6",
+]
+
+[project.optional-dependencies]
+tray = ["pystray>=0.19"]
+images = ["opencv-python-headless>=4.8"]
+all = ["pystray>=0.19", "opencv-python-headless>=4.8"]
+dev = ["pytest>=8", "build", "twine", "pyinstaller>=6"]
+
+[project.urls]
+Homepage = "https://github.com/AlsammanAlsamman/revigil"
+Issues = "https://github.com/AlsammanAlsamman/revigil/issues"
+
+[project.scripts]
+revigil = "revigil.cli:main"
+
+[project.gui-scripts]
+revigil-tray = "revigil.tray:main"
+
+[tool.hatch.version]
+path = "src/revigil/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/revigil"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/revigil", "tests", "benchmarks", "packaging", "README.md", "LICENSE", "CHANGELOG.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revigil</title>
+<link rel="icon" href="/assets/favicon.png">
+<link rel="stylesheet" href="/static/style.css">
+<script>window.REVIGIL_TOKEN = "__TOKEN__";</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img class="logo" src="/assets/icon-256.png" alt=""><div><b>Revigil</b><small>your peer reviews, watched</small></div></div>
+  <nav id="tabs">
+    <button data-tab="overview" class="on">Overview</button>
+    <button data-tab="articles">Articles</button>
+    <button data-tab="mail">Mail &amp; Web of Science</button>
+    <button data-tab="skill">Skill growth</button>
+    <button data-tab="settings">Settings</button>
+    <button data-tab="help">Help</button>
+  </nav>
+</header>
+<main>
+  <section id="overview" class="tab on"></section>
+  <section id="articles" class="tab"></section>
+  <section id="mail" class="tab"></section>
+  <section id="skill" class="tab"></section>
+  <section id="settings" class="tab"></section>
+  <section id="help" class="tab"></section>
+</main>
+<div id="toast"></div>
+<dialog id="popup"><div id="popup-body"></div>
+  <form method="dialog"><button class="b">OK, got it</button></form></dialog>
+<dialog id="agree"><div id="agree-body" class="agreement"></div>
+  <label class="small"><input type="checkbox" id="agree-ok"> I have read the agreement. I am responsible for following each journal's confidentiality and AI policy.</label>
+  <div style="text-align:right;margin-top:10px"><button class="b" id="agree-btn" disabled>I agree</button></div></dialog>
+<script src="/static/help.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

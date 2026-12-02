@@ -1,0 +1,39 @@
+{
+  "about": "Answers for the invented manuscripts. Each planted mismatch is recognised by a regular expression on the model's quoted sides and explanation.",
+  "overview": {
+    "manuscript": "manuscript_a.txt",
+    "aim": "vitamin d|25\\(oh\\)d|25-hydroxy",
+    "design": "cohort|prospective|longitudinal",
+    "sample": "412|421"
+  },
+  "consistency": {
+    "manuscript": "manuscript_a.txt",
+    "planted": {
+      "P value 0.003 in the abstract, 0.03 in the results": "0\\.003",
+      "median follow-up 5.2 vs 4.6 years": "5\\.2.*4\\.6|4\\.6.*5\\.2",
+      "both sexes in the abstract, women only in the results": "both (men|sexes)|not in men|only in women|confined to women|women only|0\\.48|0\\.91",
+      "dose-response in the abstract, no trend in the results": "dose|trend|0\\.41|quartile"
+    },
+    "clean_manuscript": "manuscript_b.txt"
+  },
+  "claims": {
+    "manuscript": "manuscript_a.txt",
+    "items": [
+      {"claim": "Higher 25(OH)D is associated with lower diabetes risk in both men and women.", "accept": ["weak", "contradicted"]},
+      {"claim": "The association between vitamin D and diabetes is independent of body mass index.", "accept": ["supported"]},
+      {"claim": "There is a clear dose-response relationship across quartiles of vitamin D.", "accept": ["contradicted"]},
+      {"claim": "Vitamin D supplementation prevents type 2 diabetes.", "accept": ["weak", "contradicted", "not_found"]},
+      {"claim": "The association is stronger in people aged 65 years or older.", "accept": ["supported"]}
+    ]
+  },
+  "citations": [
+    {"sentence": "Vitamin D receptors are expressed in pancreatic beta cells, and vitamin D may influence insulin secretion [1].", "title": "Vitamin D deficiency inhibits pancreatic secretion of insulin", "gold": "supports"},
+    {"sentence": "Randomised trials of vitamin D supplementation in people with prediabetes did not reduce diabetes incidence [4].", "title": "Vitamin D supplementation and prevention of type 2 diabetes", "gold": "supports"},
+    {"sentence": "Our estimates agree with meta-analyses of prospective observational studies of vitamin D and diabetes [6].", "title": "Blood 25-hydroxy vitamin D levels and incident type 2 diabetes: a meta-analysis of prospective studies", "gold": "supports"},
+    {"sentence": "Water deficit around flowering reduces the number of fertile florets and grains in cereals [1].", "title": "Reproductive development in grain crops during drought", "gold": "supports"},
+    {"sentence": "Vitamin D receptors are expressed in pancreatic beta cells and influence insulin secretion [7].", "title": "Deep residual learning for image recognition", "gold": "unrelated"},
+    {"sentence": "Water deficit around flowering reduces grain number in wheat [3].", "title": "Global prevalence of myopia and high myopia from 2000 through 2050", "gold": "unrelated"},
+    {"sentence": "Randomised trials of supplementation in prediabetes showed no reduction in diabetes [5].", "title": "Coral reef bleaching and ocean warming in the Indo-Pacific", "gold": "unrelated"},
+    {"sentence": "Lines that keep a higher leaf water content under drought maintain grain number better [2].", "title": "Statin therapy and the risk of cardiovascular events in older adults", "gold": "unrelated"}
+  ]
+}

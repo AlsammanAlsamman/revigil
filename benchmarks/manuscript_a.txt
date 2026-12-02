@@ -1,0 +1,40 @@
+Serum 25-hydroxyvitamin D and incident type 2 diabetes in a prospective community cohort
+
+Abstract
+Background: Low vitamin D status has been linked to insulin resistance, but prospective evidence is inconsistent.
+Methods: We followed 412 adults without diabetes from a community health register for a median follow-up of 5.2 years. Serum 25-hydroxyvitamin D [25(OH)D] was measured at baseline. Hazard ratios (HR) for incident type 2 diabetes were estimated with Cox regression.
+Results: During follow-up, 67 participants developed type 2 diabetes. Each 10 nmol/L higher 25(OH)D was associated with a 32% lower risk of diabetes (HR 0.68, 95% CI 0.52-0.89, P = 0.003). The association was seen in both men and women, was independent of body mass index, and showed a clear dose-response relationship across quartiles.
+Conclusions: Higher vitamin D status protects against type 2 diabetes, and vitamin D supplementation should be considered to prevent diabetes in adults at risk.
+
+Keywords: vitamin D; type 2 diabetes; cohort study; insulin resistance
+
+Introduction
+Type 2 diabetes affects more than 500 million adults worldwide and its prevalence continues to rise. Vitamin D receptors are expressed in pancreatic beta cells, and experimental studies suggest that 25-hydroxyvitamin D may influence insulin secretion and peripheral insulin sensitivity [1,2]. Several cross-sectional studies reported lower 25(OH)D concentrations in people with impaired glucose tolerance [3]. However, cross-sectional data cannot establish the temporal order of exposure and outcome, and randomised trials of supplementation have produced mixed results [4,5].
+Prospective cohort studies are therefore needed to describe how baseline vitamin D status relates to later diabetes. We used a community health register with repeated glucose measurements to examine the association between baseline serum 25(OH)D and incident type 2 diabetes, and whether it differs by sex, age and body mass index.
+
+Methods
+Study population. Between 2014 and 2016, 421 adults aged 40 to 75 years without known diabetes were enrolled from a community health register. Participants with a baseline fasting glucose of 7.0 mmol/L or higher (n = 9) were excluded, leaving 412 participants for analysis. All participants gave written informed consent and the study was approved by the regional ethics committee.
+Measurements. Blood was drawn after an overnight fast. Serum 25(OH)D was measured by liquid chromatography-tandem mass spectrometry. Weight and height were measured in light clothing and body mass index (BMI) was calculated. Physical activity, smoking and diet were recorded with standard questionnaires.
+Outcome. Incident type 2 diabetes was defined as fasting glucose of 7.0 mmol/L or higher at any follow-up visit, HbA1c of 48 mmol/mol or higher, a physician diagnosis, or the start of glucose-lowering medication. Participants were seen every 12 months.
+Statistical analysis. Cox proportional hazards models were used with time since baseline as the time scale. Model 1 was adjusted for age and sex; model 2 additionally for BMI, physical activity, smoking and season of blood draw. 25(OH)D was analysed per 10 nmol/L and in quartiles. Interaction by sex and age group (below 65 years and 65 years or older) was tested with product terms. Analyses used R version 4.3.
+
+Results
+Participants. The 412 participants had a mean age of 58.3 years (SD 9.1) and 231 (56.1%) were women. Mean serum 25(OH)D was 54.6 nmol/L (SD 19.8). During a median follow-up of 4.6 years (interquartile range 3.9 to 5.1), 67 participants developed type 2 diabetes, an incidence of 3.5 per 100 person-years.
+Main association. In model 1, each 10 nmol/L higher 25(OH)D was associated with lower risk of diabetes (HR 0.71, 95% CI 0.56-0.90, P = 0.005). After further adjustment for BMI, physical activity, smoking and season (model 2), the hazard ratio was 0.68 (95% CI 0.52-0.89, P = 0.03). Adding waist circumference did not change the estimate (HR 0.69, 95% CI 0.53-0.90).
+Quartiles. Compared with the lowest quartile, hazard ratios for the second, third and highest quartiles were 0.62 (95% CI 0.33-1.16), 0.88 (95% CI 0.48-1.61) and 0.59 (95% CI 0.30-1.15). There was no linear trend across quartiles (P for trend = 0.41).
+Subgroups. The association was present in women (HR 0.58, 95% CI 0.41-0.82, P = 0.002) but not in men (HR 0.91, 95% CI 0.67-1.24, P = 0.48); P for interaction by sex = 0.04. It was stronger in participants aged 65 years or older (HR 0.55, 95% CI 0.37-0.81) than in younger participants (HR 0.81, 95% CI 0.60-1.09); P for interaction = 0.02.
+Sensitivity analyses. Excluding the first two years of follow-up gave a similar estimate (HR 0.70, 95% CI 0.51-0.96). Results were similar in participants with BMI below and above 30 kg/m2.
+
+Discussion
+In this prospective cohort, higher baseline serum 25(OH)D was associated with lower risk of incident type 2 diabetes after adjustment for BMI and lifestyle factors. The association was confined to women and was stronger in older adults.
+Our estimates agree with meta-analyses of observational studies [6]. Randomised trials of vitamin D supplementation in people with prediabetes, however, did not show a significant reduction in diabetes incidence [4,5], which suggests that the observational association may partly reflect confounding by general health, outdoor activity or diet.
+Strengths of this study include measurement of 25(OH)D by mass spectrometry and annual glucose testing. Limitations include a single baseline measurement, a modest number of cases, and the observational design, which does not allow causal conclusions.
+In conclusion, higher vitamin D status was associated with a lower risk of type 2 diabetes in women and older adults. Trials are needed before supplementation can be recommended for diabetes prevention.
+
+References
+1. Norman AW, Frankel JB, Heldt AM, Grodsky GM. Vitamin D deficiency inhibits pancreatic secretion of insulin. Science. 1980;209:823-825.
+2. Pittas AG, Lau J, Hu FB, Dawson-Hughes B. The role of vitamin D and calcium in type 2 diabetes. A systematic review and meta-analysis. J Clin Endocrinol Metab. 2007;92:2017-2029.
+3. Example A, Sample B. Vitamin D and glucose tolerance in a cross-sectional survey. J Example Med. 2015;10:1-8.
+4. Pittas AG, Dawson-Hughes B, Sheehan P, et al. Vitamin D supplementation and prevention of type 2 diabetes. N Engl J Med. 2019;381:520-530.
+5. Example C, Demo D. A randomised trial of vitamin D in prediabetes. Demo Trials. 2020;4:22-30.
+6. Song Y, Wang L, Pittas AG, et al. Blood 25-hydroxy vitamin D levels and incident type 2 diabetes: a meta-analysis of prospective studies. Diabetes Care. 2013;36:1422-1428.

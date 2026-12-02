@@ -1,0 +1,41 @@
+{
+ "date": "2026-12-02",
+ "recommended": "qwen3.5:4b",
+ "models": {
+  "qwen3.5:4b": {
+   "score": 100.0,
+   "tokens_per_s": 86.5,
+   "size_gb": 3.3
+  },
+  "qwen3.5:9b": {
+   "score": 91.2,
+   "tokens_per_s": 53.2,
+   "size_gb": 6.6
+  },
+  "gemma4:e4b": {
+   "score": 91.2,
+   "tokens_per_s": 170.7,
+   "size_gb": 6.6
+  },
+  "gemma3:4b": {
+   "score": 66.7,
+   "tokens_per_s": 97.3,
+   "size_gb": 3.4
+  },
+  "phi4-mini": {
+   "score": 45.5,
+   "tokens_per_s": 105.1,
+   "size_gb": 2.5
+  },
+  "granite4:3b": {
+   "score": 62.7,
+   "tokens_per_s": 117.6,
+   "size_gb": 2.1
+  },
+  "llama3.2:3b": {
+   "score": 59.2,
+   "tokens_per_s": 129.5,
+   "size_gb": 2.0
+  }
+ }
+}

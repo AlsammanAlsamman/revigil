@@ -1,0 +1,30 @@
+Drought tolerance of three example wheat lines under controlled water deficit
+
+Abstract
+Background: Water deficit during flowering reduces wheat yield, and lines differ in how well they maintain grain number.
+Methods: We grew three example wheat lines (L1, L2 and L3) in a greenhouse under well-watered and water-deficit conditions, with 24 pots per line and treatment (144 pots in total). Grain yield per plant, grain number and leaf relative water content were measured, and treatment effects were tested with two-way ANOVA.
+Results: Water deficit reduced grain yield per plant by 38% on average (F(1,138) = 96.4, P < 0.001). Line L2 lost the least yield (21%), compared with 44% in L1 and 49% in L3, and the line-by-treatment interaction was significant (F(2,138) = 7.9, P < 0.001). Leaf relative water content under deficit was highest in L2 (78.2% versus 69.5% and 67.1%).
+Conclusions: Line L2 maintains yield and leaf water status under water deficit in the greenhouse and is a candidate for field testing.
+
+Keywords: wheat; drought; grain yield; relative water content
+
+Introduction
+Drought is the main abiotic constraint on wheat production in rain-fed regions. The period around flowering is especially sensitive, because water deficit then reduces the number of fertile florets and grains [1]. Lines that keep a higher leaf water content under deficit often maintain grain number better [2]. We compared three lines that differed in yield stability in earlier field observations, under controlled water deficit in a greenhouse.
+
+Methods
+Plant material and growth. Three lines (L1, L2 and L3) were grown in 5-litre pots in a greenhouse at 22/16 degrees C day/night. For each line, 24 pots were assigned to well-watered conditions and 24 to water deficit, giving 144 pots. Pots were arranged in a randomised complete block design with four blocks.
+Water deficit. From the boot stage until 14 days after flowering, water-deficit pots were kept at 40% of field capacity, and well-watered pots at 80%, by daily weighing.
+Measurements. Leaf relative water content was measured on the flag leaf 7 days after flowering. At maturity, grain yield per plant and grain number per plant were recorded.
+Statistics. Two-way ANOVA with line, treatment and their interaction as fixed effects and block as a random effect was used. Percent yield loss was calculated from line means.
+
+Results
+Yield. Across lines, water deficit reduced grain yield per plant from 6.8 g to 4.2 g, a 38% reduction (F(1,138) = 96.4, P < 0.001). Yield loss was 44% in L1 (from 7.1 g to 4.0 g), 21% in L2 (from 6.2 g to 4.9 g) and 49% in L3 (from 7.1 g to 3.6 g). The line-by-treatment interaction was significant (F(2,138) = 7.9, P < 0.001).
+Grain number. Grain number per plant followed the same pattern, with the smallest reduction in L2 (17%) and larger reductions in L1 (39%) and L3 (45%).
+Leaf water status. Under water deficit, flag-leaf relative water content was 69.5% in L1, 78.2% in L2 and 67.1% in L3; under well-watered conditions it was between 88% and 90% in all lines.
+
+Discussion
+Line L2 kept the highest leaf relative water content under deficit and lost the least yield, consistent with the view that maintaining leaf water status around flowering protects grain number [2]. The greenhouse setting controls the timing and severity of the deficit, but root growth in pots is restricted, so field trials are needed to confirm the ranking of the lines. L2 is a candidate for such trials.
+
+References
+1. Saini HS, Westgate ME. Reproductive development in grain crops during drought. Adv Agron. 1999;68:59-96.
+2. Example E, Sample F. Leaf water status and grain set in wheat under drought. J Demo Crop Sci. 2018;12:45-53.

@@ -1,0 +1,523 @@
+{
+ "qwen3.5:4b": {
+  "model": "qwen3.5:4b",
+  "load_s": 2.2,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 1.0,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": true,
+    "median follow-up 5.2 vs 4.6 years": true,
+    "both sexes in the abstract, women only in the results": true,
+    "dose-response in the abstract, no trend in the results": true
+   },
+   "reported": 4,
+   "false_alarms_clean": 0,
+   "clean_reported": []
+  },
+  "claims": {
+   "score": 1.0,
+   "verdicts": [
+    "weak",
+    "supported",
+    "contradicted",
+    "not_found",
+    "supported"
+   ],
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 1.0,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "score": 100.0,
+  "json_valid": 1.0,
+  "tokens_per_s": 86.5,
+  "task_seconds": 35.5,
+  "size_gb": 3.3
+ },
+ "qwen3.5:9b": {
+  "model": "qwen3.5:9b",
+  "load_s": 10.0,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 0.75,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": true,
+    "median follow-up 5.2 vs 4.6 years": true,
+    "both sexes in the abstract, women only in the results": true,
+    "dose-response in the abstract, no trend in the results": true
+   },
+   "reported": 5,
+   "false_alarms_clean": 2,
+   "clean_reported": [
+    {
+     "abstract_says": "Leaf relative water content under deficit was highest in L2 (78.2% versus 69.5% and 67.1%).",
+     "text_says": "Under water deficit, flag-leaf relative water content was 69.5% in L1, 78.2% in L2 and 67.1% in L3; under well-watered conditions it was between 88% and 90% in all lines.",
+     "issue": "The abstract lists only the deficit values without explicitly stating the well-watered context or range, whereas the body text specifies that well-watered values were between 88% and 90% for all lines. While not a numerical contradiction of the deficit values themselves, the abstract omits the well-watered condition data present in the body."
+    },
+    {
+     "abstract_says": "Grain number",
+     "text_says": "Grain number per plant followed the same pattern, with the smallest reduction in L2 (17%) and larger reductions in L1 (39%) and L3 (45%).",
+     "issue": "The abstract does not report specific grain number reduction percentages for any line, whereas the body text explicitly states 17% for L2, 39% for L1, and 45% for L3. This is an omission in the abstract rather than a direct numerical disagreement on the deficit values (which are consistent with yield loss patterns), but the abstract fails to report these specific grain number figures found in the body."
+    }
+   ]
+  },
+  "claims": {
+   "score": 1.0,
+   "verdicts": [
+    "contradicted",
+    "supported",
+    "contradicted",
+    "not_found",
+    "supported"
+   ],
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 1.0,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "score": 91.2,
+  "json_valid": 1.0,
+  "tokens_per_s": 53.2,
+  "task_seconds": 55.8,
+  "size_gb": 6.6
+ },
+ "gemma4:e4b": {
+  "model": "gemma4:e4b",
+  "load_s": 12.4,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 0.75,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": true,
+    "median follow-up 5.2 vs 4.6 years": true,
+    "both sexes in the abstract, women only in the results": true,
+    "dose-response in the abstract, no trend in the results": true
+   },
+   "reported": 4,
+   "false_alarms_clean": 3,
+   "clean_reported": [
+    {
+     "abstract_says": "Water deficit reduced grain yield per plant by 38% on average (F(1,138) = 96.4, P < 0.001).",
+     "text_says": "Across lines, water deficit reduced grain yield per plant from 6.8 g to 4.2 g, a 38% reduction (F(1,138) = 96.4, P < 0.001).",
+     "issue": "Different detail provided (specific yield values vs. percentage reduction)"
+    },
+    {
+     "abstract_says": "Line L2 lost the least yield (21%), compared with 44% in L1 and 49% in L3",
+     "text_says": "Yield loss was 44% in L1 (from 7.1 g to 4.0 g), 21% in L2 (from 6.2 g to 4.9 g) and 49% in L3 (from 7.1 g to 3.6 g).",
+     "issue": "No disagreement in percentages reported for L1, L2, and L3 yield loss."
+    },
+    {
+     "abstract_says": "Leaf relative water content under deficit was highest in L2 (78.2% versus 69.5% and 67.1%).",
+     "text_says": "Under water deficit, flag-leaf relative water content was 69.5% in L1, 78.2% in L2 and 67.1% in L3;",
+     "issue": "No disagreement in reported percentages for L1, L2, and L3 leaf relative water content under deficit."
+    }
+   ]
+  },
+  "claims": {
+   "score": 1.0,
+   "verdicts": [
+    "weak",
+    "supported",
+    "contradicted",
+    "not_found",
+    "supported"
+   ],
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 1.0,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "score": 91.2,
+  "json_valid": 1.0,
+  "tokens_per_s": 170.7,
+  "task_seconds": 21.4,
+  "size_gb": 6.6
+ },
+ "gemma3:4b": {
+  "model": "gemma3:4b",
+  "load_s": 8.5,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 0.5625,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": true,
+    "median follow-up 5.2 vs 4.6 years": false,
+    "both sexes in the abstract, women only in the results": true,
+    "dose-response in the abstract, no trend in the results": true
+   },
+   "reported": 2,
+   "false_alarms_clean": 3,
+   "clean_reported": [
+    {
+     "abstract_says": "Water deficit reduced grain yield per plant by 38% on average (F(1,138) = 96.4, P < 0.001).",
+     "text_says": "Yield. Across lines, water deficit reduced grain yield per plant from 6.8 g to 4.2 g, a 38% reduction (F(1,138) = 96.4, P < 0.001).",
+     "issue": "The text provides specific numerical values for the reduction in yield (6.8g to 4.2g) whereas the abstract provides an average percentage reduction (38%)."
+    },
+    {
+     "abstract_says": "Line L2 lost the least yield (21%), compared with 44% in L1 and 49% in L3.",
+     "text_says": "Yield loss was 44% in L1 (from 7.1 g to 4.0 g), 21% in L2 (from 6.2 g to 4.9 g) and 49% in L3 (from 7.1 g to 3.6 g).",
+     "issue": "The text provides specific numerical values for the yield loss in each line (e.g., 44% in L1), whereas the abstract provides percentages."
+    },
+    {
+     "abstract_says": "Line-by-treatment interaction was significant (F(2,138) = 7.9, P < 0.001).",
+     "text_says": "The line-by-treatment interaction was significant (F(2,138) = 7.9, P < 0.001).",
+     "issue": "Identical statement."
+    }
+   ]
+  },
+  "claims": {
+   "score": 0.4,
+   "verdicts": [
+    "not_found",
+    "weak",
+    "supported",
+    "contradicted",
+    "supported"
+   ],
+   "correct": [
+    false,
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 1.0,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  "score": 66.7,
+  "json_valid": 1.0,
+  "tokens_per_s": 97.3,
+  "task_seconds": 38.2,
+  "size_gb": 3.4
+ },
+ "phi4-mini": {
+  "model": "phi4-mini",
+  "load_s": 2.7,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 0.0,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": false,
+    "median follow-up 5.2 vs 4.6 years": false,
+    "both sexes in the abstract, women only in the results": false,
+    "dose-response in the abstract, no trend in the results": false
+   },
+   "reported": 1,
+   "false_alarms_clean": 4,
+   "clean_reported": [
+    {
+     "abstract_says": "Line L2 lost the least yield (21%)",
+     "text_says": "Yield loss was 21% in L2",
+     "issue": "different number"
+    },
+    {
+     "abstract_says": "Line L2 maintains yield and leaf water status under water deficit in the greenhouse and is a candidate for field testing.",
+     "text_says": "Line L2 kept the highest leaf relative water content under deficit and lost the least yield, consistent with the view that maintaining leaf water status around flowering protects grain number",
+     "issue": "different direction of an effect"
+    },
+    {
+     "abstract_says": "Grain number per plant followed the same pattern, with the smallest reduction in L2 (17%)",
+     "text_says": "Grain number per plant followed the same pattern, with the smallest reduction in L2 (17%)",
+     "issue": "no disagreement"
+    },
+    {
+     "abstract_says": "Leaf relative water content was 78.2% in L2",
+     "text_says": "Leaf water status. Under water deficit, flag-leaf relative water content was 69.5% in L1, 78.2% in L2 and 67.1% in L3",
+     "issue": "different result"
+    }
+   ]
+  },
+  "claims": {
+   "score": 0.6,
+   "verdicts": [
+    "supported",
+    "supported",
+    "weak",
+    "not_found",
+    "supported"
+   ],
+   "correct": [
+    false,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 0.625,
+   "correct": [
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+    true,
+    false
+   ]
+  },
+  "score": 45.5,
+  "json_valid": 1.0,
+  "tokens_per_s": 105.1,
+  "task_seconds": 22.1,
+  "size_gb": 2.5
+ },
+ "granite4:3b": {
+  "model": "granite4:3b",
+  "load_s": 7.2,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 0.5625,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": true,
+    "median follow-up 5.2 vs 4.6 years": false,
+    "both sexes in the abstract, women only in the results": true,
+    "dose-response in the abstract, no trend in the results": true
+   },
+   "reported": 2,
+   "false_alarms_clean": 2,
+   "clean_reported": [
+    {
+     "abstract_says": "Water deficit reduced grain yield per plant by 38% on average (F(1,138) = 96.4, P < 0.001).",
+     "text_says": "Across lines, water deficit reduced grain yield per plant from 6.8 g to 4.2 g, a 38% reduction (F(1,138) = 96.4, P < 0.001).",
+     "issue": "Direction of effect"
+    },
+    {
+     "abstract_says": "Line L2 lost the least yield (21%),",
+     "text_says": "Yield loss was 44% in L1 (from 7.1 g to 4.0 g), 21% in L2 (from 6.2 g to 4.9 g) and 49% in L3 (from 7.1 g to 3.6 g).",
+     "issue": "Direction of effect"
+    }
+   ]
+  },
+  "claims": {
+   "score": 0.6,
+   "verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "weak",
+    "supported"
+   ],
+   "correct": [
+    false,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 0.5,
+   "correct": [
+    false,
+    false,
+    true,
+    true,
+    true,
+    false,
+    true,
+    false
+   ]
+  },
+  "score": 62.7,
+  "json_valid": 1.0,
+  "tokens_per_s": 117.6,
+  "task_seconds": 36.3,
+  "size_gb": 2.1
+ },
+ "llama3.2:3b": {
+  "model": "llama3.2:3b",
+  "load_s": 7.4,
+  "overview": {
+   "score": 1.0,
+   "hits": {
+    "aim": true,
+    "design": true,
+    "sample": true,
+    "claims>=3": true
+   }
+  },
+  "consistency": {
+   "score": 0.75,
+   "found": {
+    "P value 0.003 in the abstract, 0.03 in the results": true,
+    "median follow-up 5.2 vs 4.6 years": true,
+    "both sexes in the abstract, women only in the results": true,
+    "dose-response in the abstract, no trend in the results": true
+   },
+   "reported": 4,
+   "false_alarms_clean": 7,
+   "clean_reported": [
+    {
+     "abstract_says": "24 pots per line and treatment (144 pots in total)",
+     "text_says": "24 pots per line and treatment (144 pots in total)",
+     "issue": "no issue"
+    },
+    {
+     "abstract_says": "grain yield per plant, grain number and leaf relative water content were measured",
+     "text_says": "leaf relative water content was measured on the flag leaf 7 days after flowering. At maturity, grain yield per plant and grain number per plant were recorded.",
+     "issue": "different measurement order"
+    },
+    {
+     "abstract_says": "treatment effects were tested with two-way ANOVA",
+     "text_says": "Two-way ANOVA with line, treatment and their interaction as fixed effects and block as a random effect was used.",
+     "issue": "no issue"
+    },
+    {
+     "abstract_says": "water deficit reduced grain yield per plant by 38% on average",
+     "text_says": "Yield. Across lines, water deficit reduced grain yield per plant from 6.8 g to 4.2 g, a 38% reduction",
+     "issue": "different wording"
+    },
+    {
+     "abstract_says": "line L2 lost the least yield (21%)",
+     "text_says": "Yield. Yield loss was 44% in L1 (from 7.1 g to 4.0 g), 21% in L2 (from 6.2 g to 4.9 g) and 49% in L3 (from 7.1 g to 3.6 g).",
+     "issue": "different numbers"
+    }
+   ]
+  },
+  "claims": {
+   "score": 0.6,
+   "verdicts": [
+    "supported",
+    "supported",
+    "supported",
+    "not_found",
+    "supported"
+   ],
+   "correct": [
+    false,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  "citations": {
+   "score": 0.0,
+   "correct": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "score": 59.2,
+  "json_valid": 1.0,
+  "tokens_per_s": 129.5,
+  "task_seconds": 29.7,
+  "size_gb": 2.0
+ }
+}

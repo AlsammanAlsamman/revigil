@@ -1,47 +1,128 @@
-<p align="center"><img src="src/revigil/assets/icon-256.png" width="128" alt="Revigil"></p>
+<div align="center">
 
-<h1 align="center">Revigil</h1>
-<p align="center"><b>Keep watch over your peer reviews.</b><br>
-Review mail and deadlines, Web of Science credit, data-integrity and reference checks,<br>
-and AI that runs on your own computer, so no manuscript is ever sent to a cloud service.</p>
+<img src="src/revigil/assets/icon-256.png" width="132" alt="Revigil logo">
+
+# Revigil
+
+### Keep watch over your peer reviews.
+
+**Organised. In control. Confidential.**<br>
+A reviewer's workbench for the age of AI-written manuscripts: every review e-mail in one place,<br>
+mechanical checks for errors and fabricated data, and AI that runs **on your own computer**.
+
+[![Python](https://img.shields.io/badge/python-3.10%2B-1f6f5c?logo=python&logoColor=white)](https://www.python.org)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1f6f5c)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1f6f5c)](#install)
+[![Local AI](https://img.shields.io/badge/AI-local%20only-2e8b57)](#-local-ai-that-never-leaves-your-computer)
+[![Manuscripts](https://img.shields.io/badge/manuscripts-never%20uploaded-2e8b57)](#-the-reviewer-agreement)
+
+[Why](#why-revigil) · [Features](#what-revigil-does-for-you) · [Install](#install) · [Local AI](#-local-ai-that-never-leaves-your-computer) · [Privacy](#what-stays-on-your-computer) · [FAQ](#questions-reviewers-ask)
+
+<br>
+
+<img src="docs/screenshots/overview.png" alt="Revigil dashboard: reviews, rounds, points raised, recommendations, journals and deadlines" width="900">
+
+</div>
 
 ---
 
-## Why Revigil exists
+## Why Revigil
 
-Peer review is going through its hardest years. Generative AI has made it cheap to write a manuscript, so journals receive more submissions than ever. Some of them are careless, some are padded, and some contain data that were never measured. The same reviewers who used to receive a few invitations a month now receive a steady stream, with shorter deadlines and more reminders.
+> *I am the son of reviewers who worked with a pen. They read every table, recomputed what looked odd, looked up the references they did not know, and wrote in the margins. Checking everything yourself is still the heart of peer review. What has changed is the volume and the tricks.*
 
-It is tempting to answer this wave with more AI: upload the manuscript to a chatbot and let it write the report. That is the wrong answer. It breaks the confidentiality the authors trusted us with, and most journals forbid it. It also hands over the one thing that makes review worth anything: a person who understands the work and is accountable for the judgement. **If we turn our backs on review and leave it to AI, we will no longer be able to tell good science from bad, and nobody will be there to fix it.**
+Generative AI has made manuscripts cheap to produce. Journals receive more submissions than ever. Some are careless, some are padded, and some report data that were never measured. Reviewers get more invitations, shorter deadlines and more reminders.
 
-I learned reviewing from people who did it with a pen. They read every table, recomputed what looked odd, looked up the references they did not know, and wrote their comments in the margin. That habit, checking everything yourself, is still the core of good review. What has changed is the volume and the tricks. Reviewers now need to be organised, and they need tools that help them see more without thinking less.
+The easy answer is to paste the manuscript into a chatbot and let it write the report. That breaks the confidentiality the authors trusted us with, and most journals forbid it. Worse, it gives away the one thing that makes review worth anything: a person who understands the work and stands behind the judgement. **If we turn our backs on review and hand it to AI, we will lose the ability to tell good science from bad, and no one will be left to fix it.**
 
-Revigil is built for that:
+Revigil takes the other road. It keeps you **organised**, does the **mechanical checking** in seconds, and uses AI only as a **magnifying glass on your own computer**. It points at places to look, and you do the judging. The goal is a reviewer community that is better prepared, not one that has been replaced.
 
-- **Organised.** Every invitation, reminder, receipt and decision from your mailboxes is gathered into one row per manuscript, with deadlines, rounds and what you still owe. Finished reviews are credited to your Web of Science profile.
-- **In control.** Mechanical checks a careful reviewer would do by hand are run in seconds: P values recomputed from test statistics, confidence intervals and percentages checked, GRIM and digit tests, duplicated and cloned images, every reference looked up for existence and retraction. Each one points you at a place to look. None of them gives a verdict.
-- **Confidential.** The AI in Revigil is a local, openly published model running on your computer. It reads the manuscript, points out where the abstract and the results disagree, where a claim has no data behind it, and where a citation does not fit. The text never leaves your machine. You still read the paper and write the review.
+<table>
+<tr>
+<td width="33%" valign="top">
 
-The aim is a reviewer community that is better prepared, not one that has been replaced.
+### 🗂️ Organised
+Invitations, reminders, receipts and decisions from all your mailboxes, gathered into **one row per manuscript**: deadlines, rounds, what you still owe. Finished reviews are credited to **Web of Science** automatically.
 
-## The reviewer agreement
+</td>
+<td width="33%" valign="top">
 
-On first start, Revigil shows an [agreement](src/revigil/data/AGREEMENT.md) that must be accepted before it does anything. In short:
+### 🔍 In control
+P values recomputed, confidence intervals and percentages checked, **GRIM** and digit tests, **duplicated or cloned images**, every reference looked up for **existence and retraction**. Signals, never verdicts.
 
-1. A manuscript under review is confidential.
-2. **Most journals and funders forbid uploading a manuscript, or any part of it, to closed cloud AI services** such as ChatGPT, Claude, Gemini or Copilot. This includes Elsevier, the ICMJE recommendations, the US NIH (NOT-OD-23-149) and the *Science* journals. Some forbid any AI assistance at all.
-3. **The reviewer is responsible** for following each journal's policy. Revigil cannot know it.
-4. Revigil's AI is **local by default**. Cloud AI is off. It can be switched on only with a separate confirmation, and Revigil then asks again for every article.
-5. All checks are signals, not verdicts. The review is yours.
+</td>
+<td width="33%" valign="top">
 
-## Local AI: open models, chosen by benchmark
+### 🔒 Confidential
+The AI is an **open model running locally**. It compares the abstract with the results, tests each claim against the data, and flags citations that do not fit. **The manuscript never leaves your machine.**
 
-Revigil uses [Ollama](https://ollama.com) to run open-weight models on your computer. After you accept the agreement, it offers to install Ollama (if needed) and download the recommended model. You can switch to any other model in **Settings → Local AI**.
+</td>
+</tr>
+</table>
 
-We tested light models (downloads under 8 GB) on Revigil's own tasks, not on generic leaderboards. Two invented manuscripts were used. One has planted problems: P values, follow-up times and subgroup results that differ between abstract and results, an overclaimed dose-response, and a causal claim from observational data. The other is clean, to catch models that flag everything. There are also 8 sentence/reference pairs with known answers. Ties within 3 points go to the smaller download, because it runs on more reviewers' computers.
+---
+
+## What Revigil does for you
+
+### 🧪 Check a manuscript in minutes, not hours
+
+Open an article and run the checks a meticulous reviewer would do by hand:
+
+- **Data-integrity screen:**
+  - Recomputes P from t, F, χ², r and z (statcheck-style), and P from OR/HR with their 95% CI.
+  - Checks CI symmetry on the log scale, `a/b (c%)` percentages and GRIM.
+  - Tests last-digit uniformity and looks for repeated values and duplicated table rows.
+  - Finds duplicated, rotated, cropped or cloned images.
+- **Reference check:** every reference is looked up in Crossref. Does it exist, do year, author and DOI agree, is it retracted or under an expression of concern, and where in the text is it cited?
+- **Author background:** OpenAlex profiles, retractions, the self-citation share, and papers co-authored with you (conflict of interest).
+
+<p align="center"><img src="docs/screenshots/article-checks.png" alt="Article page: rounds, data-integrity screen, reference check and author background" width="900"></p>
+
+### 🤖 A second pair of eyes that stays on your desk
+
+The **local AI reading** goes through the manuscript the way a careful co-reviewer would:
+
+- 📑 **Abstract vs. results:** numbers or statements in the abstract that the body contradicts. A changed P value, follow-up time or sample size is a classic sign of careless or fabricated data.
+- ⚖️ **Claims vs. evidence:** is each main claim backed by data, only weakly (a subgroup, an association sold as a cause), contradicted, or not supported at all?
+- 🔗 **Citations vs. sentences:** does the cited paper plausibly support the sentence that cites it?
+
+Below is the real output of the default model on an invented test manuscript. It found all four planted inconsistencies.
+
+<p align="center"><img src="docs/screenshots/ai-reading.png" alt="Local AI reading: four mismatches between abstract and results found by a local model" width="900"></p>
+
+> [!NOTE]
+> Like every check in Revigil, the AI gives **signals to verify, not findings**. Small models make mistakes. Read the passage, judge it yourself, and write your own review.
+
+### 📬 Never miss an invitation, a deadline or your credit
+
+Revigil watches your mailboxes (read only), recognises invitations, reminders, receipts, decisions and cancellations, and links them to your articles. **To review now** lists what is waiting, oldest first, with the days since the journal asked. When the editor's final decision arrives, the journal's "thank you" e-mail is **forwarded to Web of Science** so the review counts on your profile, after a click or automatically.
+
+<p align="center"><img src="docs/screenshots/mail.png" alt="Mail and Web of Science: invitations, reminders, receipts and decisions grouped by manuscript" width="900"></p>
+
+### 📈 See yourself grow as a reviewer
+
+Articles reviewed, rounds, points raised per section, your recommendations, journals, **how many of your earlier comments the authors actually followed**, and a timeline of how your reviewing checklist improved.
+
+---
+
+## 🔒 Local AI that never leaves your computer
+
+Revigil runs open models through [Ollama](https://ollama.com) on your own computer. On first start it offers to install Ollama and download the recommended model. You can switch models at any time in **Settings → Local AI**.
+
+<p align="center"><img src="docs/screenshots/local-ai.png" alt="Settings: local models with benchmark scores, sizes, speeds and licences" width="900"></p>
+
+**How the default was chosen.** We did not use generic leaderboards. Seven open models under 8 GB were tested on Revigil's own tasks, using invented manuscripts:
+
+- **Manuscript A** has planted problems:
+  - a P value, a follow-up time and a subgroup result that differ between abstract and results
+  - an overclaimed dose-response
+  - a causal claim from observational data
+  - a trap that looks like an error but isn't
+- **Manuscript B** is clean, to catch models that cry wolf.
+- **Eight sentence/reference pairs** with known answers test the citation check.
 
 | Model | Download | Score | Overview | Consistency (planted found / false alarms on clean) | Claims | Citations | Valid JSON | Speed |
 |---|---|---|---|---|---|---|---|---|
-| qwen3.5:4b | 3.3 GB | **100.0** | 1.00 | 4/4 / 0 | 1.00 | 1.00 | 100% | 86.5 tok/s |
+| 🥇 **qwen3.5:4b** (default) | 3.3 GB | **100.0** | 1.00 | 4/4 / 0 | 1.00 | 1.00 | 100% | 86.5 tok/s |
 | qwen3.5:9b | 6.6 GB | **91.2** | 1.00 | 4/4 / 2 | 1.00 | 1.00 | 100% | 53.2 tok/s |
 | gemma4:e4b | 6.6 GB | **91.2** | 1.00 | 4/4 / 3 | 1.00 | 1.00 | 100% | 170.7 tok/s |
 | gemma3:4b | 3.4 GB | **66.7** | 1.00 | 3/4 / 3 | 0.40 | 1.00 | 100% | 97.3 tok/s |
@@ -49,92 +130,169 @@ We tested light models (downloads under 8 GB) on Revigil's own tasks, not on gen
 | llama3.2:3b | 2.0 GB | **59.2** | 1.00 | 4/4 / 7 | 0.60 | 0.00 | 100% | 129.5 tok/s |
 | phi4-mini | 2.5 GB | **45.5** | 1.00 | 0/4 / 4 | 0.60 | 0.62 | 100% | 105.1 tok/s |
 
-Run on 2 December 2026 on one NVIDIA RTX 4000 Ada (20 GB); speeds on a laptop CPU are several times lower. **Qwen 3.5 4B is the default**: it found all four planted mismatches, raised no false alarms on the clean manuscript, and is a 3.3 GB download that fits in 8 GB of memory. Gemma 4 E4B and Qwen 3.5 9B are good alternatives if you have more memory. A perfect score means this small benchmark can no longer tell the best models apart. It shows a model can do Revigil's tasks; it does not prove it will catch everything in a real manuscript.
+Run on one NVIDIA RTX 4000 Ada (20 GB). A laptop without a GPU is several times slower, but the 3.3 GB default fits in 8 GB of memory. A perfect score means this small benchmark can no longer tell the best models apart. It shows a model can do Revigil's tasks; it does not prove it will catch everything in a real manuscript. Reproduce it with `python benchmarks/run.py` ([details](benchmarks/README.md)).
 
+---
 
-Re-run it on your own machine with `python benchmarks/run.py`; details are in [benchmarks/](benchmarks/).
+## 📜 The reviewer agreement
 
-## What Revigil does
+Nothing runs until you accept it, the first time Revigil starts.
 
-| | |
-|---|---|
-| **Dashboard** | Articles reviewed, rounds, points raised, recommendations, deadlines, how many of your earlier comments the authors followed, and how your reviewing improved over time. |
-| **Mail watcher** | Reads one or more mailboxes over IMAP, read only, every 10 minutes. Recognises invitations, reminders, receipts, decisions and cancellations, groups them by manuscript, and notifies you. |
-| **Web of Science** | When the editor's final decision arrives, forwards the journal's "thank you for your review" e-mail to `reviews@webofscience.com` (after a click, or automatically) so the review is credited to your profile. |
-| **Intake** | From an invitation to a review folder in three clicks: open the e-mail, create the folder, drop the files in, and Revigil extracts text, tables and figures and checks figure resolution. |
-| **Data-integrity screen** | Recomputes P from t/F/χ²/r/z (statcheck-style), P from OR/HR with 95% CI, CI symmetry on the log scale, `a/b (c%)`, GRIM, last-digit uniformity, repeated values, duplicated rows in supplementary tables, and duplicated, rotated, cropped or cloned images. |
-| **Reference check** | Every reference is looked up in Crossref: does it exist, do year, first author and DOI agree, is it retracted or under an expression of concern, and where in the text is it cited. |
-| **Author background** | OpenAlex profiles of the authors: works, citations, h-index, retractions, self-citation share, and papers co-authored with you (conflict of interest). |
-| **Local AI reading** | Abstract against results, support for each main claim, and citations that do not fit the sentence. All on your computer. |
+<table>
+<tr>
+<td width="52%" valign="top">
+
+1. **A manuscript under review is confidential.**
+2. **Most journals and funders forbid uploading it, or any part of it, to cloud AI** such as ChatGPT, Claude, Gemini or Copilot. Examples: Elsevier, the ICMJE recommendations, the US NIH (NOT-OD-23-149) and the *Science* journals. Some forbid any AI help at all.
+3. **You, the reviewer, are responsible** for following each journal's policy. Revigil cannot know it.
+4. **Local AI is the default.** Cloud AI is off. It can be switched on only with a separate confirmation, and Revigil then asks again **for every article**.
+5. **Signals, not verdicts.** The review is yours.
+
+[Read the full agreement →](src/revigil/data/AGREEMENT.md)
+
+</td>
+<td width="48%" valign="top">
+
+<img src="docs/screenshots/agreement.png" alt="The reviewer agreement shown on first start" width="100%">
+
+</td>
+</tr>
+</table>
+
+---
 
 ## Install
 
-### Windows program
+<table>
+<tr>
+<td width="50%" valign="top">
 
-Download `Revigil-<version>-windows.zip` from [Releases](https://github.com/AlsammanAlsamman/revigil/releases), unzip it anywhere, and run `Revigil.exe`. A green **R** appears in the notification area and the dashboard opens. To get Start menu, Desktop and sign-in shortcuts, run once in that folder:
+### 🪟 Windows program
 
-```
-revigil-cli install-shortcuts
-```
+1. Download `Revigil-<version>-windows.zip` from [**Releases**](https://github.com/AlsammanAlsamman/revigil/releases) and unzip it.
+2. Run **`Revigil.exe`**. A green **R** appears next to the clock, and the dashboard opens.
+3. Optional: run `revigil-cli install-shortcuts` once in that folder to add Start menu, Desktop and sign-in shortcuts.
 
-`revigil-cli.exe` is the same program with a console, for the [command line](#command-line).
+</td>
+<td width="50%" valign="top">
 
-### With pip (Windows, macOS, Linux)
+### 🐍 pip (Windows, macOS, Linux)
 
-```
+```bash
 pip install "revigil[all]"
 revigil
 ```
 
-`[all]` adds the tray icon (`pystray`) and the crop/clone image checks (`opencv-python-headless`). A plain `pip install revigil` runs the dashboard in your browser instead of the tray. On Windows, `revigil install-shortcuts` adds the shortcuts.
+`[all]` adds the tray icon and the crop/clone image checks. Without it, the dashboard opens in your browser.
 
-The local AI needs [Ollama](https://ollama.com/download). Revigil installs it for you on Windows (through `winget`) when you agree. On macOS and Linux, install it from the website first.
+</td>
+</tr>
+</table>
 
-## Where things are kept
+**Local AI** needs [Ollama](https://ollama.com/download). On Windows, Revigil installs it for you when you agree. On macOS and Linux, install it first, and Revigil downloads the model.
 
-| What | Where |
+**First steps:**
+1. Accept the agreement.
+2. Let Revigil fetch the local model.
+3. Add your review mailbox in **Settings**. Gmail needs an app password.
+4. Click **Process now** on an invitation, drop the manuscript files into the folder that opens, and run the checks.
+
+---
+
+## What stays on your computer
+
+| | Where it goes |
 |---|---|
-| Your **workspace**: `articles/<id>/round-N/` with manuscripts, prepared text, checks and your review | `Documents/Revigil` by default. Change it in Settings, with `--workspace`, or with `REVIGIL_WORKSPACE`. **Keep it out of any public repository.** |
-| Settings, mail log, lookup cache, `revigil.log` | `%LOCALAPPDATA%\Revigil` (Windows), `~/Library/Application Support/Revigil` (macOS), `~/.local/share/Revigil` (Linux) |
-| Mailbox passwords | The operating system's credential store (Windows Credential Manager, macOS Keychain, Secret Service), never a file |
-| Local models | Ollama's own model folder |
+| 📄 **Manuscripts, reviews, check results** | Your workspace (`Documents/Revigil` by default). **Never uploaded**, unless you turn cloud AI on *and* confirm it for that article. Keep it out of any public repository. |
+| 🤖 **AI reading** | A local model through Ollama on `127.0.0.1` |
+| 🔑 **Mailbox passwords** | Your operating system's credential store (Windows Credential Manager, macOS Keychain), never a file |
+| 📚 **Reference text and author names** | Crossref and OpenAlex (public bibliographic databases), only when you run those checks |
+| ✉️ **E-mail** | Read only. Revigil sends mail only to forward a receipt to Web of Science or to alert addresses you added. |
+| ⚙️ **Settings, mail log, cache** | `%LOCALAPPDATA%\Revigil` · `~/Library/Application Support/Revigil` · `~/.local/share/Revigil` |
 
-### What leaves your computer
+The dashboard listens on `127.0.0.1` only, checks the Host header, and requires a per-session token for every action, so other websites cannot drive it.
 
-- **Nothing from a manuscript, ever**, unless you switch on cloud AI and confirm it for a specific article.
-- **Reference text and author names** go to Crossref and OpenAlex (public bibliographic databases), only when you run those checks.
-- **E-mail:** Revigil reads your mailboxes, and it sends mail only to forward a receipt to Web of Science or to alert addresses you added.
+---
 
-## Command line
+## Questions reviewers ask
 
-```
+<details>
+<summary><b>Is using Revigil allowed by my journal?</b></summary>
+
+Revigil's organising, mail and mechanical checks never share the manuscript. The local AI keeps it on your computer, which most policies aim to protect. Some journals, however, forbid **any** AI assistance, even local. Read the reviewer guidelines of each journal, and disclose AI use if they ask. You can switch the local AI off in Settings.
+</details>
+
+<details>
+<summary><b>Does Revigil write my review?</b></summary>
+
+No, on purpose. It points at places to look: a recomputed P value that disagrees, an abstract that contradicts the results, a retracted reference. You read, you judge, you write.
+</details>
+
+<details>
+<summary><b>Do I need a powerful computer?</b></summary>
+
+No. The default model is a 3.3 GB download and runs in 8 GB of memory, faster with a GPU but fine without one. The mechanical checks run on any computer.
+</details>
+
+<details>
+<summary><b>Which mailboxes work?</b></summary>
+
+Any IMAP mailbox: Gmail and Google Workspace (with an app password), Outlook.com, Yahoo, iCloud, Zoho and most university servers. Revigil detects the servers from your address. Many Microsoft 365 work accounts block password logins; the in-app help shows the work-arounds.
+</details>
+
+<details>
+<summary><b>How does the Web of Science credit work?</b></summary>
+
+Web of Science Reviewer Recognition adds a review to your profile when the journal's "thank you for your review" e-mail is forwarded to `reviews@webofscience.com` from an address on your profile. Revigil waits for the editor's final decision, then forwards that e-mail, after your click or automatically.
+</details>
+
+<details>
+<summary><b>Can I try it without my own data?</b></summary>
+
+Yes: `revigil demo my-demo` writes invented articles, checks and e-mails, and `revigil --workspace my-demo serve --no-watch` shows them. The screenshots on this page were made that way.
+</details>
+
+---
+
+<details>
+<summary><b>⌨️ Command line</b></summary>
+
+```text
 revigil                          tray icon + dashboard (http://127.0.0.1:4310)
 revigil serve [--port N]         dashboard server and mail watcher, no tray
 revigil prepare <id> [--round N] move downloaded files into the round folder and extract them
 revigil check <id> [integrity|references|authors|ai|all]
 revigil ai status | models | pull [MODEL] | install
-revigil demo <folder>            invented data to try Revigil:  revigil --workspace <folder> serve --no-watch
+revigil demo <folder>            invented data to try Revigil
 revigil install-shortcuts        Windows Start menu, Desktop and sign-in shortcuts
 ```
+Global option: `--workspace FOLDER` (or `REVIGIL_WORKSPACE`).
+</details>
 
-## Works with ReviewerManager
+<details>
+<summary><b>🛠️ Development and releases</b></summary>
 
-Revigil started as the dashboard of ReviewerManager, a folder layout and a set of reviewing skills that improve after every article. Point Revigil's workspace at a ReviewerManager folder and the **Skill growth** tab shows how its reviewer checklist (`.claude/skills/peer-review/lessons.md`) improved after each article.
-
-## Development
-
-```
+```bash
 git clone https://github.com/AlsammanAlsamman/revigil
 cd revigil
 pip install -e ".[all,dev]"
 pytest
 python benchmarks/run.py           # local model benchmark (needs Ollama and the models)
-python packaging/make_icons.py     # rebuild the icons from packaging/icon-source.jpg
-pyinstaller packaging/revigil.spec # build dist/Revigil/Revigil.exe
+python packaging/make_icons.py     # icons from packaging/icon-source.jpg
+pyinstaller packaging/revigil.spec # dist/Revigil/Revigil.exe and revigil-cli.exe
 ```
 
-A release is a tag `v<version>`: GitHub Actions builds the wheel, publishes it to PyPI (trusted publishing) and attaches the Windows program to the release.
+A release is a tag `v<version>`. GitHub Actions tests on Windows, macOS and Linux, publishes the wheel to PyPI (trusted publishing), and attaches the Windows program to the release.
 
-## License
+Revigil grew out of ReviewerManager, a folder layout with reviewing skills that improve after every article. Point the workspace at such a folder and the **Skill growth** tab shows how the checklist (`.claude/skills/peer-review/lessons.md`) evolved.
+</details>
 
-MIT. See [LICENSE](LICENSE). Model licences are their makers' (Apache-2.0, MIT, Gemma terms, Llama community license). Revigil only downloads a model when you choose it.
+---
+
+<div align="center">
+
+**Made for reviewers who still read every table.**
+
+MIT licensed · Model licences are their makers' (Apache-2.0, MIT, Gemma terms, Llama community license) · Revigil downloads a model only when you choose it
+
+</div>

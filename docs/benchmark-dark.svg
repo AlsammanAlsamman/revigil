@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="554" viewBox="0 0 980 554" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d"><title id="t">Local models on Revigil's reviewer tasks</title><desc id="d">Benchmark scores 0 to 100: Qwen 3.5 4B 100; Qwen 3.5 9B 91.2; Gemma 4 E4B 91.2; Gemma 3 4B 66.7; Granite 4 3B 62.7; Llama 3.2 3B 59.2; Phi-4 mini 3.8B 45.5</desc>
+<rect width="980" height="554" rx="14" fill="#0d1117" stroke="#262c33"/>
+<text x="28" y="40" font-size="19" font-weight="700" fill="#e6edf3">Local models on Revigil's reviewer tasks</text>
+<text x="28" y="63" font-size="12.5" fill="#9198a1">Score 0–100 on invented manuscripts with planted errors · open models under 8 GB, run with Ollama · 2026-12-02</text>
+<text x="58" y="102" font-size="11" font-weight="600" fill="#9198a1" text-anchor="start" letter-spacing=".4">MODEL</text>
+<text x="372" y="102" font-size="11" font-weight="600" fill="#9198a1" text-anchor="start" letter-spacing=".4">SCORE</text>
+<text x="668" y="102" font-size="11" font-weight="600" fill="#9198a1" text-anchor="middle" letter-spacing=".4">ERRORS FOUND</text>
+<text x="764" y="102" font-size="11" font-weight="600" fill="#9198a1" text-anchor="middle" letter-spacing=".4">FALSE ALARMS*</text>
+<text x="858" y="102" font-size="11" font-weight="600" fill="#9198a1" text-anchor="middle" letter-spacing=".4">DOWNLOAD</text>
+<text x="924" y="102" font-size="11" font-weight="600" fill="#9198a1" text-anchor="middle" letter-spacing=".4">SPEED</text>
+<line x1="24" x2="956" y1="112" y2="112" stroke="#262c33"/>
+<rect x="16" y="121" width="948" height="48" rx="10" fill="#12302a" opacity=".55"/>
+<text x="28" y="150.0" font-size="14" font-weight="700" fill="#9198a1">1</text>
+<text x="58" y="142.0" font-size="14.5" font-weight="700" fill="#e6edf3">Qwen 3.5 4B</text>
+<rect x="156.2" y="128.0" width="58" height="18" rx="9" fill="#32B385"/><text x="185.2" y="141.0" font-size="10.5" font-weight="700" fill="#ffffff" text-anchor="middle" letter-spacing=".5">DEFAULT</text>
+<text x="58" y="159.0" font-size="11.5" fill="#9198a1">qwen3.5:4b · Alibaba Qwen · Apache-2.0</text>
+<rect x="372" y="138.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="138.0" width="200.0" height="14" rx="4" fill="#32B385"/>
+<text x="582" y="150.0" font-size="14" font-weight="700" fill="#e6edf3">100</text>
+<text x="668" y="150.0" font-size="14" font-weight="600" fill="#7fd49a" text-anchor="middle">✓ 4/4</text>
+<text x="764" y="150.0" font-size="14" font-weight="600" fill="#7fd49a" text-anchor="middle">✓ 0</text>
+<text x="858" y="150.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">3.3 GB</text>
+<text x="924" y="150.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">86<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<line x1="24" x2="956" y1="172" y2="172" stroke="#262c33"/>
+<text x="28" y="204.0" font-size="14" font-weight="700" fill="#9198a1">2</text>
+<text x="58" y="196.0" font-size="14.5" font-weight="700" fill="#e6edf3">Qwen 3.5 9B</text>
+<text x="58" y="213.0" font-size="11.5" fill="#9198a1">qwen3.5:9b · Alibaba Qwen · Apache-2.0</text>
+<rect x="372" y="192.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="192.0" width="182.4" height="14" rx="4" fill="#177D5C"/>
+<text x="582" y="204.0" font-size="14" font-weight="700" fill="#e6edf3">91.2</text>
+<text x="668" y="204.0" font-size="14" font-weight="600" fill="#7fd49a" text-anchor="middle">✓ 4/4</text>
+<text x="764" y="204.0" font-size="14" font-weight="600" fill="#f0b35a" text-anchor="middle">! 2</text>
+<text x="858" y="204.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">6.6 GB</text>
+<text x="924" y="204.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">53<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<line x1="24" x2="956" y1="226" y2="226" stroke="#262c33"/>
+<text x="28" y="258.0" font-size="14" font-weight="700" fill="#9198a1">3</text>
+<text x="58" y="250.0" font-size="14.5" font-weight="700" fill="#e6edf3">Gemma 4 E4B</text>
+<text x="58" y="267.0" font-size="11.5" fill="#9198a1">gemma4:e4b · Google DeepMind · Gemma terms</text>
+<rect x="372" y="246.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="246.0" width="182.4" height="14" rx="4" fill="#177D5C"/>
+<text x="582" y="258.0" font-size="14" font-weight="700" fill="#e6edf3">91.2</text>
+<text x="668" y="258.0" font-size="14" font-weight="600" fill="#7fd49a" text-anchor="middle">✓ 4/4</text>
+<text x="764" y="258.0" font-size="14" font-weight="600" fill="#f0b35a" text-anchor="middle">! 3</text>
+<text x="858" y="258.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">6.6 GB</text>
+<text x="924" y="258.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">171<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<line x1="24" x2="956" y1="280" y2="280" stroke="#262c33"/>
+<text x="28" y="312.0" font-size="14" font-weight="700" fill="#9198a1">4</text>
+<text x="58" y="304.0" font-size="14.5" font-weight="700" fill="#e6edf3">Gemma 3 4B</text>
+<text x="58" y="321.0" font-size="11.5" fill="#9198a1">gemma3:4b · Google DeepMind · Gemma terms</text>
+<rect x="372" y="300.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="300.0" width="133.4" height="14" rx="4" fill="#177D5C"/>
+<text x="582" y="312.0" font-size="14" font-weight="700" fill="#e6edf3">66.7</text>
+<text x="668" y="312.0" font-size="14" font-weight="600" fill="#f0b35a" text-anchor="middle">! 3/4</text>
+<text x="764" y="312.0" font-size="14" font-weight="600" fill="#f0b35a" text-anchor="middle">! 3</text>
+<text x="858" y="312.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">3.4 GB</text>
+<text x="924" y="312.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">97<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<line x1="24" x2="956" y1="334" y2="334" stroke="#262c33"/>
+<text x="28" y="366.0" font-size="14" font-weight="700" fill="#9198a1">5</text>
+<text x="58" y="358.0" font-size="14.5" font-weight="700" fill="#e6edf3">Granite 4 3B</text>
+<text x="58" y="375.0" font-size="11.5" fill="#9198a1">granite4:3b · IBM · Apache-2.0</text>
+<rect x="372" y="354.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="354.0" width="125.4" height="14" rx="4" fill="#177D5C"/>
+<text x="582" y="366.0" font-size="14" font-weight="700" fill="#e6edf3">62.7</text>
+<text x="668" y="366.0" font-size="14" font-weight="600" fill="#f0b35a" text-anchor="middle">! 3/4</text>
+<text x="764" y="366.0" font-size="14" font-weight="600" fill="#f0b35a" text-anchor="middle">! 2</text>
+<text x="858" y="366.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">2.1 GB</text>
+<text x="924" y="366.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">118<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<line x1="24" x2="956" y1="388" y2="388" stroke="#262c33"/>
+<text x="28" y="420.0" font-size="14" font-weight="700" fill="#9198a1">6</text>
+<text x="58" y="412.0" font-size="14.5" font-weight="700" fill="#e6edf3">Llama 3.2 3B</text>
+<text x="58" y="429.0" font-size="11.5" fill="#9198a1">llama3.2:3b · Meta · Llama 3.2 license</text>
+<rect x="372" y="408.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="408.0" width="118.4" height="14" rx="4" fill="#177D5C"/>
+<text x="582" y="420.0" font-size="14" font-weight="700" fill="#e6edf3">59.2</text>
+<text x="668" y="420.0" font-size="14" font-weight="600" fill="#7fd49a" text-anchor="middle">✓ 4/4</text>
+<text x="764" y="420.0" font-size="14" font-weight="600" fill="#f28b82" text-anchor="middle">! 7</text>
+<text x="858" y="420.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">2 GB</text>
+<text x="924" y="420.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">130<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<line x1="24" x2="956" y1="442" y2="442" stroke="#262c33"/>
+<text x="28" y="474.0" font-size="14" font-weight="700" fill="#9198a1">7</text>
+<text x="58" y="466.0" font-size="14.5" font-weight="700" fill="#e6edf3">Phi-4 mini 3.8B</text>
+<text x="58" y="483.0" font-size="11.5" fill="#9198a1">phi4-mini · Microsoft · MIT</text>
+<rect x="372" y="462.0" width="200" height="14" rx="4" fill="#161b22"/>
+<rect x="372" y="462.0" width="91.0" height="14" rx="4" fill="#177D5C"/>
+<text x="582" y="474.0" font-size="14" font-weight="700" fill="#e6edf3">45.5</text>
+<text x="668" y="474.0" font-size="14" font-weight="600" fill="#f28b82" text-anchor="middle">✗ 0/4</text>
+<text x="764" y="474.0" font-size="14" font-weight="600" fill="#f28b82" text-anchor="middle">! 4</text>
+<text x="858" y="474.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">2.5 GB</text>
+<text x="924" y="474.0" font-size="13.5" fill="#e6edf3" text-anchor="middle">105<tspan font-size="11" fill="#9198a1"> tok/s</tspan></text>
+<text x="28" y="522" font-size="11.5" fill="#9198a1">Errors found: the 4 mismatches planted between abstract and results · * False alarms: mismatches reported on a clean manuscript that has none</text>
+<text x="28" y="540" font-size="11.5" fill="#9198a1">Speed on one NVIDIA RTX 4000 Ada (20 GB); a laptop CPU is several times slower. Reproduce: python benchmarks/run.py</text>
+</svg>

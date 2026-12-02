@@ -120,15 +120,30 @@ Revigil runs open models through [Ollama](https://ollama.com) on your own comput
 - **Manuscript B** is clean, to catch models that cry wolf.
 - **Eight sentence/reference pairs** with known answers test the citation check.
 
-| Model | Download | Score | Overview | Consistency (planted found / false alarms on clean) | Claims | Citations | Valid JSON | Speed |
-|---|---|---|---|---|---|---|---|---|
-| 🥇 **qwen3.5:4b** (default) | 3.3 GB | **100.0** | 1.00 | 4/4 / 0 | 1.00 | 1.00 | 100% | 86.5 tok/s |
-| qwen3.5:9b | 6.6 GB | **91.2** | 1.00 | 4/4 / 2 | 1.00 | 1.00 | 100% | 53.2 tok/s |
-| gemma4:e4b | 6.6 GB | **91.2** | 1.00 | 4/4 / 3 | 1.00 | 1.00 | 100% | 170.7 tok/s |
-| gemma3:4b | 3.4 GB | **66.7** | 1.00 | 3/4 / 3 | 0.40 | 1.00 | 100% | 97.3 tok/s |
-| granite4:3b | 2.1 GB | **62.7** | 1.00 | 3/4 / 2 | 0.60 | 0.50 | 100% | 117.6 tok/s |
-| llama3.2:3b | 2.0 GB | **59.2** | 1.00 | 4/4 / 7 | 0.60 | 0.00 | 100% | 129.5 tok/s |
-| phi4-mini | 2.5 GB | **45.5** | 1.00 | 0/4 / 4 | 0.60 | 0.62 | 100% | 105.1 tok/s |
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
+  <img src="docs/benchmark-light.svg" alt="Benchmark of seven local models on Revigil's reviewer tasks: Qwen 3.5 4B scores 100, Qwen 3.5 9B and Gemma 4 E4B 91, Gemma 3 4B 67, Granite 4 3B 63, Llama 3.2 3B 59, Phi-4 mini 46" width="900">
+</picture>
+</p>
+
+<details>
+<summary><b>📊 Exact numbers per task</b></summary>
+<br>
+
+| | Model | Score | Errors found | False alarms | Claims | Citations | Download | Speed | License |
+|:-:|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| 🥇 | **Qwen 3.5 4B** ⭐ default<br><sub>`qwen3.5:4b` · Alibaba Qwen</sub> | **100** | ✅ 4/4 | ✅ 0 | 100% | 100% | 3.3 GB | 86 tok/s | Apache-2.0 |
+| 🥈 | **Qwen 3.5 9B**<br><sub>`qwen3.5:9b` · Alibaba Qwen</sub> | **91.2** | ✅ 4/4 | ⚠️ 2 | 100% | 100% | 6.6 GB | 53 tok/s | Apache-2.0 |
+| 🥉 | **Gemma 4 E4B**<br><sub>`gemma4:e4b` · Google DeepMind</sub> | **91.2** | ✅ 4/4 | ⚠️ 3 | 100% | 100% | 6.6 GB | 171 tok/s | Gemma terms of use |
+| 4 | **Gemma 3 4B**<br><sub>`gemma3:4b` · Google DeepMind</sub> | **66.7** | ⚠️ 3/4 | ⚠️ 3 | 40% | 100% | 3.4 GB | 97 tok/s | Gemma terms of use |
+| 5 | **Granite 4 3B**<br><sub>`granite4:3b` · IBM</sub> | **62.7** | ⚠️ 3/4 | ⚠️ 2 | 60% | 50% | 2.1 GB | 118 tok/s | Apache-2.0 |
+| 6 | **Llama 3.2 3B**<br><sub>`llama3.2:3b` · Meta</sub> | **59.2** | ✅ 4/4 | ❌ 7 | 60% | 0% | 2 GB | 130 tok/s | Llama 3.2 community license |
+| 7 | **Phi-4 mini 3.8B**<br><sub>`phi4-mini` · Microsoft</sub> | **45.5** | ❌ 0/4 | ❌ 4 | 60% | 62% | 2.5 GB | 105 tok/s | MIT |
+
+<sub>**Errors found:** of the 4 mismatches planted between abstract and results. **False alarms:** mismatches reported on a clean manuscript that has none. **Claims:** 5 claims judged as supported / weak / contradicted as expected. **Citations:** 8 sentence–reference pairs judged correctly.</sub>
+
+</details>
 
 Run on one NVIDIA RTX 4000 Ada (20 GB). A laptop without a GPU is several times slower, but the 3.3 GB default fits in 8 GB of memory. A perfect score means this small benchmark can no longer tell the best models apart. It shows a model can do Revigil's tasks; it does not prove it will catch everything in a real manuscript. Reproduce it with `python benchmarks/run.py` ([details](benchmarks/README.md)).
 

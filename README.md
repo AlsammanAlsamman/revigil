@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/revigil/assets/icon-256.png" width="132" alt="Revigil logo">
+<img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/src/revigil/assets/icon-256.png" width="132" alt="Revigil logo">
 
 # Revigil
 
@@ -10,8 +10,9 @@
 A reviewer's workbench for the age of AI-written manuscripts: every review e-mail in one place,<br>
 mechanical checks for errors and fabricated data, and AI that runs **on your own computer**.
 
-[![Python](https://img.shields.io/badge/python-3.10%2B-1f6f5c?logo=python&logoColor=white)](https://www.python.org)
-[![License: MIT](https://img.shields.io/badge/license-MIT-1f6f5c)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/revigil?color=1f6f5c&label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/revigil/)
+[![Python](https://img.shields.io/pypi/pyversions/revigil?color=1f6f5c&logo=python&logoColor=white)](https://pypi.org/project/revigil/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-1f6f5c)](https://github.com/AlsammanAlsamman/revigil/blob/main/LICENSE)
 [![Platforms](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1f6f5c)](#install)
 [![Local AI](https://img.shields.io/badge/AI-local%20only-2e8b57)](#-local-ai-that-never-leaves-your-computer)
 [![Manuscripts](https://img.shields.io/badge/manuscripts-never%20uploaded-2e8b57)](#-the-reviewer-agreement)
@@ -20,7 +21,7 @@ mechanical checks for errors and fabricated data, and AI that runs **on your own
 
 <br>
 
-<img src="docs/screenshots/overview.png" alt="Revigil dashboard: reviews, rounds, points raised, recommendations, journals and deadlines" width="900">
+<img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/overview.png" alt="Revigil dashboard: reviews, rounds, points raised, recommendations, journals and deadlines" width="900">
 
 </div>
 
@@ -75,7 +76,7 @@ Open an article and run the checks a meticulous reviewer would do by hand:
 - **Reference check:** every reference is looked up in Crossref. Does it exist, do year, author and DOI agree, is it retracted or under an expression of concern, and where in the text is it cited?
 - **Author background:** OpenAlex profiles, retractions, the self-citation share, and papers co-authored with you (conflict of interest).
 
-<p align="center"><img src="docs/screenshots/article-checks.png" alt="Article page: rounds, data-integrity screen, reference check and author background" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/article-checks.png" alt="Article page: rounds, data-integrity screen, reference check and author background" width="900"></p>
 
 ### 🤖 A second pair of eyes that stays on your desk
 
@@ -87,7 +88,7 @@ The **local AI reading** goes through the manuscript the way a careful co-review
 
 Below is the real output of the default model on an invented test manuscript. It found all four planted inconsistencies.
 
-<p align="center"><img src="docs/screenshots/ai-reading.png" alt="Local AI reading: four mismatches between abstract and results found by a local model" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/ai-reading.png" alt="Local AI reading: four mismatches between abstract and results found by a local model" width="900"></p>
 
 > [!NOTE]
 > Like every check in Revigil, the AI gives **signals to verify, not findings**. Small models make mistakes. Read the passage, judge it yourself, and write your own review.
@@ -96,7 +97,7 @@ Below is the real output of the default model on an invented test manuscript. It
 
 Revigil watches your mailboxes (read only), recognises invitations, reminders, receipts, decisions and cancellations, and links them to your articles. **To review now** lists what is waiting, oldest first, with the days since the journal asked. When the editor's final decision arrives, the journal's "thank you" e-mail is **forwarded to Web of Science** so the review counts on your profile, after a click or automatically.
 
-<p align="center"><img src="docs/screenshots/mail.png" alt="Mail and Web of Science: invitations, reminders, receipts and decisions grouped by manuscript" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/mail.png" alt="Mail and Web of Science: invitations, reminders, receipts and decisions grouped by manuscript" width="900"></p>
 
 ### 📈 See yourself grow as a reviewer
 
@@ -108,7 +109,7 @@ Articles reviewed, rounds, points raised per section, your recommendations, jour
 
 Revigil runs open models through [Ollama](https://ollama.com) on your own computer. On first start it offers to install Ollama and download the recommended model. You can switch models at any time in **Settings → Local AI**.
 
-<p align="center"><img src="docs/screenshots/local-ai.png" alt="Settings: local models with benchmark scores, sizes, speeds and licences" width="900"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/local-ai.png" alt="Settings: local models with benchmark scores, sizes, speeds and licences" width="900"></p>
 
 **How the default was chosen.** We did not use generic leaderboards. Seven open models under 8 GB were tested on Revigil's own tasks, using invented manuscripts:
 
@@ -122,8 +123,8 @@ Revigil runs open models through [Ollama](https://ollama.com) on your own comput
 
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
-  <img src="docs/benchmark-light.svg" alt="Benchmark of seven local models on Revigil's reviewer tasks: Qwen 3.5 4B scores 100, Qwen 3.5 9B and Gemma 4 E4B 91, Gemma 3 4B 67, Granite 4 3B 63, Llama 3.2 3B 59, Phi-4 mini 46" width="900">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/benchmark-dark.svg">
+  <img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/benchmark-light.svg" alt="Benchmark of seven local models on Revigil's reviewer tasks: Qwen 3.5 4B scores 100, Qwen 3.5 9B and Gemma 4 E4B 91, Gemma 3 4B 67, Granite 4 3B 63, Llama 3.2 3B 59, Phi-4 mini 46" width="900">
 </picture>
 </p>
 
@@ -145,7 +146,7 @@ Revigil runs open models through [Ollama](https://ollama.com) on your own comput
 
 </details>
 
-Run on one NVIDIA RTX 4000 Ada (20 GB). A laptop without a GPU is several times slower, but the 3.3 GB default fits in 8 GB of memory. A perfect score means this small benchmark can no longer tell the best models apart. It shows a model can do Revigil's tasks; it does not prove it will catch everything in a real manuscript. Reproduce it with `python benchmarks/run.py` ([details](benchmarks/README.md)).
+Run on one NVIDIA RTX 4000 Ada (20 GB). A laptop without a GPU is several times slower, but the 3.3 GB default fits in 8 GB of memory. A perfect score means this small benchmark can no longer tell the best models apart. It shows a model can do Revigil's tasks; it does not prove it will catch everything in a real manuscript. Reproduce it with `python benchmarks/run.py` ([details](https://github.com/AlsammanAlsamman/revigil/blob/main/benchmarks/README.md)).
 
 ---
 
@@ -163,12 +164,12 @@ Nothing runs until you accept it, the first time Revigil starts.
 4. **Local AI is the default.** Cloud AI is off. It can be switched on only with a separate confirmation, and Revigil then asks again **for every article**.
 5. **Signals, not verdicts.** The review is yours.
 
-[Read the full agreement →](src/revigil/data/AGREEMENT.md)
+[Read the full agreement →](https://github.com/AlsammanAlsamman/revigil/blob/main/src/revigil/data/AGREEMENT.md)
 
 </td>
 <td width="48%" valign="top">
 
-<img src="docs/screenshots/agreement.png" alt="The reviewer agreement shown on first start" width="100%">
+<img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/agreement.png" alt="The reviewer agreement shown on first start" width="100%">
 
 </td>
 </tr>
@@ -182,23 +183,37 @@ Nothing runs until you accept it, the first time Revigil starts.
 <tr>
 <td width="50%" valign="top">
 
-### 🪟 Windows program
-
-1. Download `Revigil-<version>-windows.zip` from [**Releases**](https://github.com/AlsammanAlsamman/revigil/releases) and unzip it.
-2. Run **`Revigil.exe`**. A green **R** appears next to the clock, and the dashboard opens.
-3. Optional: run `revigil-cli install-shortcuts` once in that folder to add Start menu, Desktop and sign-in shortcuts.
-
-</td>
-<td width="50%" valign="top">
-
 ### 🐍 pip (Windows, macOS, Linux)
+
+Revigil is on [**PyPI**](https://pypi.org/project/revigil/). With Python 3.10 or newer:
 
 ```bash
 pip install "revigil[all]"
 revigil
 ```
 
-`[all]` adds the tray icon and the crop/clone image checks. Without it, the dashboard opens in your browser.
+A green **R** appears next to the clock and the dashboard opens at `http://127.0.0.1:4310`. `[all]` adds the tray icon and the crop/clone image checks. A plain `pip install revigil` opens the dashboard in your browser instead.
+
+On Windows, add Start menu, Desktop and sign-in shortcuts once:
+
+```bash
+revigil install-shortcuts
+```
+
+Update later with `pip install -U "revigil[all]"`.
+
+</td>
+<td width="50%" valign="top">
+
+### 🪟 Windows program (no Python needed)
+
+A ready-to-run `Revigil.exe` will be attached to each [**GitHub release**](https://github.com/AlsammanAlsamman/revigil/releases), starting with the first one:
+
+1. Download `Revigil-<version>-windows.zip` and unzip it anywhere.
+2. Run **`Revigil.exe`**.
+3. Optional: run `revigil-cli install-shortcuts` in that folder.
+
+Until then, use pip, or build it yourself with `pyinstaller packaging/revigil.spec` (see *Development* below).
 
 </td>
 </tr>

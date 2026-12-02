@@ -77,10 +77,10 @@ CONSIST_SCHEMA = {"type": "object", "properties": {"mismatches": {"type": "array
     "required": ["abstract_says", "text_says", "issue"]}}}, "required": ["mismatches"]}
 
 
-def consistency(model: str, text: str) -> dict:
+def consistency(model: str, text: str, size: int = CHUNK) -> dict:
     abstract = abstract_of(text)
     found, calls = [], []
-    for ch in body_chunks(without_abstract(text)):
+    for ch in body_chunks(without_abstract(text), size):
         prompt = ("Compare the ABSTRACT with this PART of the manuscript body. List every place where they disagree: "
                   "a different number (sample size, percentage, P value, effect size, follow-up time), a different "
                   "direction of an effect, or a result in the abstract that this part reports differently. Quote both "
@@ -106,14 +106,14 @@ CLAIMS_SCHEMA = {"type": "object", "properties": {"claims": {"type": "array", "i
 _RANK = {"contradicted": 3, "supported": 2, "weak": 1, "not_here": 0, "not_found": 0}
 
 
-def claims(model: str, text: str, main_claims: list) -> dict:
+def claims(model: str, text: str, main_claims: list, size: int = CHUNK) -> dict:
     """Per claim, the strongest verdict over all pieces of the body."""
     if not main_claims:
         return {"claims": []}
     listed = "\n".join(f"{i + 1}. {c}" for i, c in enumerate(main_claims))
     best = {i: {"claim": c, "support": "not_found", "evidence": ""} for i, c in enumerate(main_claims)}
     calls = []
-    for ch in body_chunks(text):
+    for ch in body_chunks(text, size):
         prompt = ("For each numbered CLAIM, judge this PART of the manuscript: 'supported' (a result here, with data, "
                   "backs it), 'weak' (only partly: smaller effect, subgroup only, no statistics, or the data show "
                   "association while the claim says cause), 'contradicted' (the data here say otherwise) or 'not_here'. "
@@ -156,13 +156,27 @@ def citations(model: str, round_dir: Path, limit: int = 40, progress=None) -> li
 
 
 # ---- the check, as the dashboard runs it ----
-def run(round_dir: Path, model: str | None = None, progress=None) -> dict:
+def run(round_dir: Path, model: str | None = None, progress=None, engine: str = "local", consent: dict | None = None) -> dict:
+    """engine "local" (default) or a cloud provider ("claude", "openai", "deepseek"). A cloud engine needs the
+    per-article consent the server recorded after the reviewer confirmed the journal allows it."""
     settings = load_settings()
-    if settings.get("ai_backend", "local") != "local":
-        raise RuntimeError("Local AI is switched off in Settings.")
-    model = model or ai.status(settings)["model"]
-    if not model:
-        raise RuntimeError("No local model installed yet: choose one in Settings → Local AI.")
+    if engine == "local":
+        if settings.get("ai_backend", "local") != "local":
+            raise RuntimeError("Local AI is switched off in Settings.")
+        model = model or ai.status(settings)["model"]
+        if not model:
+            raise RuntimeError("No local model installed yet: choose one in Settings → Local AI.")
+        size, label = CHUNK, model
+    else:
+        from . import cloud
+        st = cloud.status(settings).get(engine)
+        if not st or not st["ready"]:
+            raise RuntimeError("this cloud AI is not set up: Settings → Cloud AI")
+        if not consent or consent.get("provider") != engine:
+            raise PermissionError("no per-article confirmation for this cloud AI")
+        cloud.CONSENT.set(consent)
+        label = f"{st['name']} · {st['model']}"
+        model, size = f"{engine}::{st['model']}", 150_000      # large context: the body in one or two pieces
     files = sorted((round_dir / "prepared").glob("*.txt"), key=lambda p: -p.stat().st_size)[:1]
     if not files:
         raise RuntimeError("no prepared text: prepare the manuscript files first")
@@ -171,22 +185,26 @@ def run(round_dir: Path, model: str | None = None, progress=None) -> dict:
     step(0)
     ov = overview(model, text).get("json") or {}
     step(1)
-    cons = consistency(model, text)
+    cons = consistency(model, text, size)
     step(2)
-    cl = claims(model, text, ov.get("main_claims") or [])
+    cl = claims(model, text, ov.get("main_claims") or [], size)
     step(3)
     cites = citations(model, round_dir)
     step(4)
     res = {
-        "generated": datetime.now().isoformat(timespec="seconds"), "model": model, "file": files[0].name,
+        "generated": datetime.now().isoformat(timespec="seconds"), "model": label, "engine": engine, "file": files[0].name,
         "overview": ov, "mismatches": cons["mismatches"], "claims": cl["claims"], "citations": cites,
         "summary": {"mismatches": len(cons["mismatches"]),
                     "claims_weak": sum(c["support"] in ("weak", "not_found") for c in cl["claims"]),
                     "claims_contradicted": sum(c["support"] == "contradicted" for c in cl["claims"]),
                     "citations_unrelated": sum(c["verdict"] == "unrelated" for c in cites),
-                    "model": model},
-        "note": "Local model output: signals to check by reading the manuscript, not findings.",
+                    "model": label, "engine": engine},
+        "note": ("Local model output: signals to check by reading the manuscript, not findings." if engine == "local" else
+                 f"Cloud AI output ({label}). The manuscript was sent to {engine} after your confirmation on "
+                 f"{(consent or {}).get('at', '?')}. Signals to check, not findings."),
     }
+    if engine != "local":
+        res["consent"] = consent
     d = round_dir / "checks"
     d.mkdir(exist_ok=True)
     (d / "ai.json").write_text(json.dumps(res, indent=1, ensure_ascii=False), encoding="utf-8")

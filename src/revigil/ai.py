@@ -165,7 +165,13 @@ def chat(model: str, system: str, prompt: str, schema: dict | None = None, num_c
          timeout: int = 900) -> dict:
     """One answer from a local model. With a JSON schema the answer is parsed JSON.
 
-    Returns {"text" or "json", "seconds", "tokens", "tokens_per_s"}. Temperature 0: repeatable."""
+    Returns {"text" or "json", "seconds", "tokens", "tokens_per_s"}. Temperature 0: repeatable.
+    A model named "<provider>::<model>" (e.g. "claude::claude-opus-5-5") goes to cloud.chat, which refuses
+    unless the run carries the reviewer's per-article consent for that provider."""
+    if "::" in model:
+        from . import cloud
+        provider, name = model.split("::", 1)
+        return cloud.chat(provider, name, system, prompt, schema)
     if not start():
         raise RuntimeError("Ollama is not running. Install it in Settings → Local AI.")
     body = {"model": model, "stream": False, "think": False,

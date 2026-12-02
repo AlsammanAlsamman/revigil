@@ -16,7 +16,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
-from . import __version__, ai, aicheck, authorcheck, intake, integrity, mailwatch, refcheck, store
+from . import __version__, ai, aicheck, authorcheck, cloud, intake, integrity, mailwatch, refcheck, store
 from .config import (AGREEMENT_VERSION, ARTICLES, PORT, WORKSPACE, delete_password, detect_provider, get_password,
                      guess_servers, load_settings, log, save_settings, set_password)
 
@@ -120,6 +120,22 @@ class H(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    @staticmethod
+    def _cloud_ok(provider: str, article: dict, confirm: dict, key_needed: bool = True) -> str | None:
+        """None when a cloud run of this article is allowed: provider agreement (and key), the reviewer's
+        statement that this journal allows it, and the journal's name typed (or ALLOWED when it is unknown)."""
+        st = cloud.status().get(provider)
+        if not st:
+            return "unknown cloud AI"
+        if not st["accepted"] or (key_needed and not st["has_key"]):
+            return f"set up {st['name']} first: Settings → Cloud AI (agreement and API key)"
+        if confirm.get("journal_allows") is not True or confirm.get("responsible") is not True:
+            return "tick both statements: the journal allows it, and you are responsible"
+        if not cloud.journal_matches(confirm.get("typed"), article.get("journal")):
+            return ("type the journal's name exactly as shown" if article.get("journal")
+                    else "the journal is unknown: type ALLOWED")
+        return None
+
     def _host_ok(self):
         host = (self.headers.get("Host") or "").split(":")[0]
         return host in ("127.0.0.1", "localhost")
@@ -178,6 +194,11 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, public_settings())
             if p == "/api/ai/status":
                 return self._send(200, ai.status(load_settings()))
+            if p == "/api/cloud/status":
+                st = cloud.status()
+                for k in st:
+                    st[k]["agreement_text"] = cloud.agreement_text(k)
+                return self._send(200, {"providers": st, "phrase": cloud.PHRASE})
             if p == "/api/accounts/detect":
                 em = q.get("email", "").strip()
                 if not EMAIL.match(em):
@@ -241,13 +262,29 @@ class H(BaseHTTPRequestHandler):
                 s["ai_backend"] = b["ai_backend"]
             if "ai_model" in b:
                 s["ai_model"] = str(b["ai_model"] or "")[:80]
-            if "cloud_ai_enabled" in b:
-                if b["cloud_ai_enabled"] and not b.get("cloud_ack"):
-                    return self._send(400, {"error": "confirm that you are responsible for each journal's AI policy"})
-                s["cloud_ai_enabled"] = bool(b["cloud_ai_enabled"])
-                log(f"cloud AI {'enabled' if s['cloud_ai_enabled'] else 'disabled'} in Settings")
             save_settings(s)
             return self._send(200, public_settings())
+        if p == "/api/cloud/accept":
+            try:
+                return self._send(200, cloud.accept(str(b.get("provider")), b))
+            except ValueError as e:
+                return self._send(400, {"error": str(e)})
+        if p == "/api/cloud/model":
+            if b.get("provider") not in cloud.PROVIDERS:
+                return self._send(400, {"error": "unknown provider"})
+            cloud.set_model(b["provider"], str(b.get("model") or ""))
+            return self._send(200, cloud.status()[b["provider"]])
+        if p == "/api/cloud/remove":
+            if b.get("provider") in cloud.PROVIDERS:
+                cloud.remove(b["provider"])
+            return self._send(200, {"ok": True})
+        if p == "/api/cloud/models":
+            if b.get("provider") not in cloud.PROVIDERS:
+                return self._send(400, {"error": "unknown provider"})
+            try:
+                return self._send(200, {"models": cloud.list_models(b["provider"])})
+            except RuntimeError as e:
+                return self._send(400, {"error": str(e)})
         if p == "/api/ai/install":
             started = _job("ai:install", lambda prog: ai.install_ollama(prog))
             return self._send(200, {"started": started})
@@ -330,10 +367,22 @@ class H(BaseHTTPRequestHandler):
                 return self._send(400, {"error": str(e)})
             return self._send(200, r if isinstance(r, dict) else {"message": r})
         if p == "/api/intake/process":
+            cloud_ok = False
+            if b.get("cloud_ok"):           # Claude Code: the same Claude agreement and the per-article confirmation
+                st = intake.status(str(b.get("key", "")))
+                art = store.load_article(store.article_dir(st["article"])) if st.get("article") else {"journal": st.get("journal")}
+                err = self._cloud_ok("claude", art or {}, b.get("confirm") or {}, key_needed=False)
+                if err:
+                    return self._send(400, {"error": err})
+                cloud_ok = True
             try:
-                r = intake.process(str(b.get("key", "")), cloud_ok=bool(b.get("cloud_ok")))
+                r = intake.process(str(b.get("key", "")), cloud_ok=cloud_ok)
             except RuntimeError as e:
                 return self._send(400, {"error": str(e)})
+            if r.get("next") == "cloud":
+                rd = store.round_dir(r["article"], r["round"])
+                cloud.record_consent(rd, store.load_article(store.article_dir(r["article"])) or {}, "claude-code",
+                                     str((b.get("confirm") or {}).get("typed", "")))
             if r.get("next") == "local" and load_settings().get("ai_backend", "local") == "local":
                 rd = store.round_dir(r["article"], r["round"])
                 if rd and ai.status(load_settings())["model"]:
@@ -357,7 +406,17 @@ class H(BaseHTTPRequestHandler):
                 art = store.load_article(store.article_dir(aid))
                 fn = lambda prog: authorcheck.run(art, rd)
             elif check == "ai":
-                fn = lambda prog: aicheck.run(rd, progress=prog)
+                engine = str(b.get("engine") or "local")
+                if engine == "local":
+                    fn = lambda prog: aicheck.run(rd, progress=prog)
+                else:
+                    art = store.load_article(store.article_dir(aid))
+                    err = self._cloud_ok(engine, art, b.get("confirm") or {})
+                    if err:
+                        return self._send(400, {"error": err})
+                    consent = cloud.record_consent(rd, art, engine, str((b.get("confirm") or {}).get("typed", "")))
+                    log(f"cloud AI: {engine} confirmed for {aid} (journal typed: {consent['typed']!r})")
+                    fn = lambda prog: aicheck.run(rd, progress=prog, engine=engine, consent=consent)
             else:
                 return self._send(400, {"error": "unknown check"})
             return self._send(200, {"started": _job(f"{aid}:{check}", fn)})

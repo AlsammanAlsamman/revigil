@@ -12,7 +12,8 @@ a = Analysis(
     pathex=[str(ROOT / "src")],
     datas=[(str(PKG / "web"), "revigil/web"), (str(PKG / "assets"), "revigil/assets"),
            (str(PKG / "data"), "revigil/data")] + collect_data_files("docx") + collect_data_files("pptx"),
-    hiddenimports=["pystray._win32", "keyring.backends.Windows", "win32timezone"],
+    hiddenimports=["pystray._win32", "keyring.backends.Windows", "win32timezone",
+                   "revigil.cloud_claude", "revigil.cloud_openai", "anthropic", "openai"],   # loaded on demand
     excludes=["tkinter", "matplotlib", "IPython", "pytest", "pandas", "torch", "tensorflow", "sqlalchemy"],
 )
 pyz = PYZ(a.pure)

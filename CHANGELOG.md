@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-02)
+
+- Optional cloud AI: **Claude** (Anthropic), **ChatGPT** (OpenAI) and **DeepSeek**, with your own API key (`pip install "revigil[cloud]"`, included in `[all]`). Off by default. Each provider needs its own agreement: a provider-specific warning (where the data goes, retention, training), ticked statements and a typed sentence. Every article needs a confirmation that the journal allows it, with the journal's name typed. Each use is recorded in `cloud_ai_log.jsonl` and in the article's `checks/cloud_consent.jsonl`, and a call without consent is refused in code.
+- Claude Code handover (the Process step) now uses the same Claude agreement and per-article confirmation.
+- Reviewer agreement version 2 (describes the cloud options); it is shown again once.
+
 ## 0.1.0 (2026-12-02)
 
 First public release, split out of ReviewerManager.

@@ -8,16 +8,17 @@
 
 **Organised. In control. Confidential.**<br>
 A reviewer's workbench for the age of AI-written manuscripts: every review e-mail in one place,<br>
-mechanical checks for errors and fabricated data, and AI that runs **on your own computer**.
+mechanical checks for errors and fabricated data, and AI that runs **on your own computer** by default.
 
 [![PyPI](https://img.shields.io/pypi/v/revigil?color=1f6f5c&label=PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/revigil/)
 [![Python](https://img.shields.io/pypi/pyversions/revigil?color=1f6f5c&logo=python&logoColor=white)](https://pypi.org/project/revigil/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-1f6f5c)](https://github.com/AlsammanAlsamman/revigil/blob/main/LICENSE)
 [![Platforms](https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1f6f5c)](#install)
-[![Local AI](https://img.shields.io/badge/AI-local%20only-2e8b57)](#-local-ai-that-never-leaves-your-computer)
-[![Manuscripts](https://img.shields.io/badge/manuscripts-never%20uploaded-2e8b57)](#-the-reviewer-agreement)
+[![Local AI](https://img.shields.io/badge/AI-local%20by%20default-2e8b57)](#-local-ai-that-never-leaves-your-computer)
+[![Cloud AI](https://img.shields.io/badge/Claude%20%C2%B7%20ChatGPT%20%C2%B7%20DeepSeek-opt--in%20only-b26a00)](#cloud-ai)
+[![Manuscripts](https://img.shields.io/badge/manuscripts-stay%20on%20your%20computer-2e8b57)](#-the-reviewer-agreement)
 
-[Why](#why-revigil) · [Features](#what-revigil-does-for-you) · [Install](#install) · [Local AI](#-local-ai-that-never-leaves-your-computer) · [Privacy](#what-stays-on-your-computer) · [FAQ](#questions-reviewers-ask)
+[Why](#why-revigil) · [Features](#what-revigil-does-for-you) · [Install](#install) · [Local AI](#-local-ai-that-never-leaves-your-computer) · [Cloud AI](#cloud-ai) · [Privacy](#what-stays-on-your-computer) · [FAQ](#questions-reviewers-ask)
 
 <br>
 
@@ -54,7 +55,7 @@ P values recomputed, confidence intervals and percentages checked, **GRIM** and 
 <td width="33%" valign="top">
 
 ### 🔒 Confidential
-The AI is an **open model running locally**. It compares the abstract with the results, tests each claim against the data, and flags citations that do not fit. **The manuscript never leaves your machine.**
+The AI is an **open model running locally**. It compares the abstract with the results, tests each claim against the data, and flags citations that do not fit. **The manuscript never leaves your machine**, unless you deliberately choose a cloud AI for a journal that allows it.
 
 </td>
 </tr>
@@ -147,6 +148,60 @@ Revigil runs open models through [Ollama](https://ollama.com) on your own comput
 </details>
 
 Run on one NVIDIA RTX 4000 Ada (20 GB). A laptop without a GPU is several times slower, but the 3.3 GB default fits in 8 GB of memory. A perfect score means this small benchmark can no longer tell the best models apart. It shows a model can do Revigil's tasks; it does not prove it will catch everything in a real manuscript. Reproduce it with `python benchmarks/run.py` ([details](https://github.com/AlsammanAlsamman/revigil/blob/main/benchmarks/README.md)).
+
+---
+
+<a id="cloud-ai"></a>
+
+## ☁️ Cloud AI: optional, at your own responsibility
+
+Some journals allow reviewers to use AI services, and some reviewers want a larger model for a hard manuscript. For those cases Revigil can also read a manuscript with **Claude** (Anthropic), **ChatGPT** (OpenAI) or **DeepSeek**, using **your own API key**. All three are **off by default**, and Revigil makes the risk impossible to miss:
+
+| | Where the manuscript goes | What the company does with it | Risk |
+|---|---|---|:-:|
+| **Claude** · Anthropic | Anthropic's servers (mainly US) | API inputs not used for training by default; kept for a limited period for safety monitoring | ⚠️ high |
+| **ChatGPT** · OpenAI | OpenAI's servers (mainly US) | API data not used for training by default; kept up to 30 days for abuse monitoring. *The ChatGPT app is different: chats can be used for training unless you opt out.* | ⚠️ high |
+| **DeepSeek** | Servers in the **People's Republic of China** | Its privacy policy: stored in mainland China, kept as long as necessary, may be used to improve its services. Many institutions forbid it for confidential material. **Revigil strongly advises against it.** | ⛔ very high |
+
+<sub>Summaries of each company's published terms in December 2026. Policies change: read them yourself before relying on this.</sub>
+
+<table>
+<tr>
+<td width="55%" valign="top">
+
+**1. Set up a provider, once** (Settings → Cloud AI → *Set up…*)
+
+- Read the provider's own warning: where the data goes, how long it is kept, whether it may be used for training.
+- Follow the step-by-step guide to create an API key with that company. API use is paid per use, separately from any chat subscription.
+- Tick every statement and type <code>I ACCEPT THE RISK</code>. DeepSeek adds one more statement about storage in China.
+- The key goes into your operating system's credential store, never into a file.
+
+**2. Confirm it for every article**
+
+- On the article page, pick the provider next to **Run** in the *AI reading* card. 🔒 Local AI stays the default.
+- Confirm that this journal's reviewer guidelines allow it, accept responsibility, and **type the journal's name**.
+- Revigil records each use (time, provider, model, what you typed) with the article (`checks/cloud_consent.jsonl`) and in `cloud_ai_log.jsonl`. You can always account for it.
+
+**3. Under the hood**
+
+- A cloud call without that per-article confirmation is refused in the code, not just hidden in the page.
+- Claude runs through Anthropic's official SDK with structured outputs, ChatGPT and DeepSeek through OpenAI's SDK.
+- Install the connectors with `pip install "revigil[cloud]"`; they are included in `[all]`.
+
+</td>
+<td width="45%" valign="top">
+
+<img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/cloud-setup.png" alt="Setting up DeepSeek: warning, data location, how to get an API key, agreement statements and typed acceptance" width="100%">
+
+<img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/cloud-confirm.png" alt="Per-article confirmation before a manuscript is sent to ChatGPT: the journal's name must be typed" width="100%">
+
+</td>
+</tr>
+</table>
+
+<p align="center"><img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/cloud-providers.png" alt="Settings: the three cloud providers, off by default, with where the manuscript goes and the risk level" width="900"></p>
+
+The **Process** step can also hand an article to **Claude Code**. It uses the same Claude agreement and the same per-article confirmation.
 
 ---
 
@@ -274,6 +329,12 @@ Any IMAP mailbox: Gmail and Google Workspace (with an app password), Outlook.com
 <summary><b>How does the Web of Science credit work?</b></summary>
 
 Web of Science Reviewer Recognition adds a review to your profile when the journal's "thank you for your review" e-mail is forwarded to `reviews@webofscience.com` from an address on your profile. Revigil waits for the editor's final decision, then forwards that e-mail, after your click or automatically.
+</details>
+
+<details>
+<summary><b>Can I use Claude, ChatGPT or DeepSeek instead of the local model?</b></summary>
+
+Yes, if the journal allows it, and only after reading the warnings. See [Cloud AI](#cloud-ai). You need your own API key with that company: a ChatGPT Plus or Claude Pro subscription does not include API use. Revigil asks you to confirm for every article and records each use. For most journals, the local model is the only option that keeps you within the rules.
 </details>
 
 <details>

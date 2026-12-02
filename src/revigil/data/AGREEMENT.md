@@ -24,7 +24,12 @@ Some journals go further and do not allow AI assistance of any kind, even on you
 ## 4. What Revigil does by default
 
 - **AI runs on your own computer.** Revigil's AI features use open, openly published models through [Ollama](https://ollama.com) on this computer. The manuscript text never leaves it. After you accept this agreement, Revigil offers to download the recommended model.
-- **No cloud AI unless you turn it on.** Handing an article to a cloud AI tool such as Claude Code is off by default. Turning it on in Settings needs a separate confirmation, and Revigil asks again for each article that the journal allows it.
+- **Cloud AI only if you choose it, provider by provider.** Revigil can also send a manuscript to **Claude** (Anthropic), **ChatGPT** (OpenAI) or **DeepSeek** through their APIs, using your own API key. All three are off by default. Before one can be used:
+  - you read its own warning (where the data goes, how long it is kept, whether it may be used for training), tick each statement and type a sentence of acceptance;
+  - for **every article**, you confirm that the journal allows it and type the journal's name;
+  - Revigil records each use, with the article, the provider and the time, so you can account for it later.
+
+  DeepSeek stores data on servers in the People's Republic of China. Revigil strongly advises against sending unpublished manuscripts there.
 - **Bibliographic lookups are public and minimal.** The reference and author checks send reference text and author names to Crossref and OpenAlex, which are public bibliographic databases. They never send the manuscript, and they run only when you start them.
 - **Your mail stays with you.** Mailbox passwords are kept in your operating system's credential store. E-mail is read only (nothing is marked read or deleted). Revigil sends mail only when you ask: a forward of the journal's receipt to Web of Science, or an alert to an address you set.
 

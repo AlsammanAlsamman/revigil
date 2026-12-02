@@ -62,14 +62,14 @@ PROVIDERS = {
     "icloud.com": ("imap.mail.me.com", 993, "smtp.mail.me.com", 587),
 }
 
-AGREEMENT_VERSION = 1
+AGREEMENT_VERSION = 2
 
 DEFAULTS = {
     "workspace": "",                # empty: default_workspace()
     "agreement": None,              # {"version", "accepted_at"} once the reviewer agreement is accepted
     "ai_backend": "local",          # "local" (Ollama on this computer) or "off"; cloud AI is never the default
     "ai_model": "",                 # empty: the recommended model of ai.CATALOG that is installed
-    "cloud_ai_enabled": False,      # allow handing an article to Claude Code (needs a per-article confirmation)
+    "cloud": {},                    # per cloud provider: {"agreement": {...}, "model": ...}; keys in the OS keyring
     "accounts": [],                 # [{email, imap_host, imap_port, smtp_host, smtp_port, folder, enabled}]
     "poll_minutes": 10,
     "lookback_days": 30,

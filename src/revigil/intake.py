@@ -171,7 +171,7 @@ def _claude() -> str | None:
 def process(key: str, cloud_ok: bool = False) -> dict:
     """Prepare the files dropped in inbox/, then start the local AI reading, or (only if allowed) Claude Code.
 
-    cloud_ok: the reviewer confirmed, for this article, that the journal allows a cloud AI tool."""
+    cloud_ok: the server checked the Claude agreement and this article's confirmation (journal name typed)."""
     from .prepare import prepare
     st = status(key)
     if not st["article"]:
@@ -187,7 +187,7 @@ def process(key: str, cloud_ok: bool = False) -> dict:
             raise RuntimeError(f"preparing the files failed: {e}")
         log(f"prepare {aid} round {rnd}:\n{report[-2000:]}")
     settings = load_settings()
-    if not (settings.get("cloud_ai_enabled") and cloud_ok):
+    if not cloud_ok:                # checked by the server: Claude agreement + per-article confirmation
         return {"article": aid, "round": rnd, "next": "local",
                 "message": f"Files prepared. Open {aid} under Articles to run the checks and the local AI reading."}
     return _launch_claude(st, aid, rnd)

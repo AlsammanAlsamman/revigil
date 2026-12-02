@@ -9,4 +9,4 @@ Everything it stores lives outside the repository:
   articles/<id>/round-N/checks/  per-article check results (gitignored)
   Windows Credential Manager     mailbox passwords (service "Revigil")
 """
-__version__ = "0.1.0"
+__version__ = "0.2.0"

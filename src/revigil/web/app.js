@@ -87,7 +87,7 @@ const CHECKS = {
   integrity: { title: "Data-integrity screen", desc: "Recomputes P values, OR/CI, percentages, GRIM, digit patterns and image duplication. Signals, not proof." },
   references: { title: "Reference check", desc: "Looks up every reference in Crossref: exists, year/author/journal agree, retracted, where it is cited." },
   authors: { title: "Author background", desc: "OpenAlex profiles: works, citations, h-index, retractions, self-citation share, co-authorship with you." },
-  ai: { title: "Local AI reading", desc: "A model on this computer reads the manuscript: abstract vs. results, claims without support, citations that do not fit. Nothing leaves your computer. Signals to check, not findings." },
+  ai: { title: "AI reading", desc: "An AI reads the manuscript: abstract vs. results, claims without support, citations that do not fit. By default a local model on this computer: nothing leaves it. Signals to check, not findings." },
 };
 
 async function renderArticle(id) {
@@ -125,9 +125,25 @@ async function renderArticle(id) {
     OV = null; renderArticle(id);
   });
   for (const k of Object.keys(CHECKS)) loadCheck(id, k, cur.round);
+  // the AI card: local by default; a cloud provider only when set up, and then with a per-article confirmation
+  let cloudSt = {};
+  try { cloudSt = (await api("/api/cloud/status")).providers; } catch (e) { }
+  const ready = Object.entries(cloudSt).filter(([, p]) => p.ready);
+  if (ready.length) {
+    $('[data-run="ai"]').insertAdjacentHTML("beforebegin", `<select data-engine class="small" title="Where the manuscript is read">
+      <option value="local" selected>🔒 Local AI (stays on this computer)</option>
+      ${ready.map(([k, p]) => `<option value="${k}">☁️ ${esc(p.name)} · ${esc(p.model)} (sends the manuscript)</option>`).join("")}</select> `);
+  }
   el.querySelectorAll("[data-run]").forEach(b => b.onclick = async () => {
+    const body = { check: b.dataset.run, round: cur.round };
+    if (b.dataset.run === "ai" && $("[data-engine]") && $("[data-engine]").value !== "local") {
+      const eng = $("[data-engine]").value;
+      const c = await cloudConfirm(cloudSt[eng], a.journal || "");
+      if (!c) return;
+      Object.assign(body, { engine: eng, confirm: c });
+    }
     try {
-      await api(`/api/article/${encodeURIComponent(id)}/run`, { check: b.dataset.run, round: cur.round });
+      await api(`/api/article/${encodeURIComponent(id)}/run`, body);
       pollJob(id, b.dataset.run, cur.round);
     } catch (e) { toast(e.message); }
   });
@@ -355,18 +371,12 @@ async function renderSettings() {
     <div class="form"><label>Workspace folder<input id="s-ws" value="${esc(s.workspace || "")}" placeholder="${esc(s.workspace_now)}"></label>
       <button class="b ghost" id="s-ws-save">Save (takes effect after a restart)</button></div>
     <p class="small muted">Now: ${esc(s.articles_dir)}</p></div>
-  <div class="card"><h3>Cloud AI (off by default)</h3>
-    <p class="small">Most journals forbid uploading an unpublished manuscript to cloud AI such as ChatGPT, Claude or Gemini. You are responsible for each journal's policy (<a href="#" id="s-agreement">read the agreement</a>).
-    When this is on, the <b>Process</b> step can hand an article to Claude Code, and asks you each time to confirm that the journal allows it.</p>
-    <label class="small"><input type="checkbox" id="s-cloud" ${s.cloud_ai_enabled ? "checked" : ""}> Allow handing an article to Claude Code after a per-article confirmation</label></div>`;
+  <div class="card" id="cloud-card"><h3>Cloud AI (off by default)</h3><p class="muted">Checking...</p></div>
+  <p class="small"><a href="#" id="s-agreement">Read the reviewer agreement again</a></p>`;
   renderAICard();
+  renderCloudCard();
   $("#s-agreement").onclick = e => { e.preventDefault(); showAgreement(true); };
   $("#s-ws-save").onclick = async () => { try { await api("/api/settings", { workspace: $("#s-ws").value.trim() }); toast("Saved: restart Revigil (tray → Quit, then start it) to use the new folder"); } catch (e) { toast(e.message); } };
-  $("#s-cloud").onchange = async e => {
-    const on = e.target.checked;
-    if (on && !confirm("Most journals and funders forbid sharing unpublished manuscripts with cloud AI services. You alone are responsible for following each journal's policy. Allow Claude Code, with a confirmation for every article?")) { e.target.checked = false; return; }
-    try { await api("/api/settings", { cloud_ai_enabled: on, cloud_ack: on }); toast(on ? "Cloud AI allowed, with a per-article confirmation" : "Cloud AI off"); } catch (err) { toast(err.message); e.target.checked = !on; }
-  };
   $("#s-wos").value = s.wos_mode;
   // recognise the provider from the address (DNS: MX / SPF / SRV) and fill the servers in
   const NAMES = { google: "Google (Gmail / Workspace)", microsoft365: "Microsoft 365", outlook: "Outlook.com", yahoo: "Yahoo", icloud: "iCloud", zoho: "Zoho", srv: "found in DNS", unknown: "not recognised" };
@@ -439,6 +449,106 @@ async function renderAICard() {
   box.querySelectorAll("[data-pull]").forEach(b => b.onclick = async () => { await api("/api/ai/pull", { model: b.dataset.pull }); renderAICard(); });
   box.querySelectorAll("[data-use]").forEach(b => b.onclick = async () => { await api("/api/settings", { ai_model: b.dataset.use }); renderAICard(); });
   if (busy && $("#settings").classList.contains("on")) setTimeout(renderAICard, 1500);
+}
+
+// ---------------- cloud AI (Settings): off by default, provider by provider ----------------
+const RISK = { high: ["warn", "high risk"], "very high": ["bad", "very high risk"] };
+async function renderCloudCard() {
+  const box = $("#cloud-card"); if (!box) return;
+  let cs;
+  try { cs = await api("/api/cloud/status"); } catch (e) { box.innerHTML = `<h3>Cloud AI</h3><p class="note">${esc(e.message)}</p>`; return; }
+  const P = cs.providers;
+  box.innerHTML = `<h3>Cloud AI <span class="pill">off by default</span></h3>
+    <div class="danger-box"><b>⚠️ Read this first.</b> A cloud AI reads the manuscript on the company's servers, not on your computer.
+      <b>Most journals and funders forbid this</b> for unpublished manuscripts (Elsevier, ICMJE, NIH, the <i>Science</i> journals and many more).
+      Use a cloud AI only for journals whose reviewer guidelines explicitly allow it. <b>You alone are responsible.</b>
+      Each provider needs its own agreement and your own API key, and Revigil asks you again for every article and records each use.</div>
+    <div class="scroll"><table class="small"><tr><th>Provider</th><th>Where the manuscript goes</th><th>Status</th><th></th></tr>
+    ${Object.entries(P).map(([k, p]) => `<tr><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.company)}</span>
+        <span class="pill ${RISK[p.risk][0]}">${RISK[p.risk][1]}</span></td>
+      <td>${esc(p.where)}</td>
+      <td>${p.ready ? `<span class="pill good">ready</span> <span class="muted">${esc(p.model)}</span><br><span class="muted">agreed ${esc((p.accepted_at || "").slice(0, 10))}</span>`
+          : p.accepted ? `<span class="pill warn">API key missing</span>` : `<span class="pill">not set up</span>`}</td>
+      <td style="white-space:nowrap">${p.ready ? `<button class="b ghost small" data-cmodels="${k}">Change model</button> ` : ""}
+        <button class="b ${p.ready ? "ghost" : ""} small" data-csetup="${k}">${p.ready ? "Settings" : "Set up…"}</button>
+        ${p.accepted ? ` <button class="b danger small" data-cremove="${k}">Remove</button>` : ""}</td></tr>`).join("")}</table></div>
+    <p class="small muted">Where cloud AI can be used: the <b>AI reading</b> card of an article (choose the provider next to <b>Run</b>), and for Claude also the
+      <b>Process</b> step (hand the article to Claude Code). Every use is logged in <code>cloud_ai_log.jsonl</code> in Revigil's data folder and in the article's <code>checks/</code> folder.</p>`;
+  box.querySelectorAll("[data-csetup]").forEach(b => b.onclick = () => cloudSetup(b.dataset.csetup, P[b.dataset.csetup], cs.phrase));
+  box.querySelectorAll("[data-cremove]").forEach(b => b.onclick = async () => {
+    if (!confirm(`Remove ${P[b.dataset.cremove].name}: its agreement and the saved API key?`)) return;
+    await api("/api/cloud/remove", { provider: b.dataset.cremove }); toast("Removed"); renderCloudCard();
+  });
+  box.querySelectorAll("[data-cmodels]").forEach(b => b.onclick = async () => {
+    const k = b.dataset.cmodels; b.disabled = true; b.textContent = "Loading...";
+    let models = [];
+    try { models = (await api("/api/cloud/models", { provider: k })).models; } catch (e) { toast(e.message); }
+    const m = prompt(`Model for ${P[k].name}.${models.length ? "\n\nAvailable: " + models.slice(0, 40).join(", ") : ""}`, P[k].model);
+    if (m) { await api("/api/cloud/model", { provider: k, model: m.trim() }); toast("Model saved"); }
+    renderCloudCard();
+  });
+}
+
+function dialog(html) {
+  const dlg = $("#cloud");
+  $("#cloud-body").innerHTML = html;
+  dlg.showModal();
+  return dlg;
+}
+
+function cloudSetup(k, p, phrase) {
+  const dlg = dialog(`<h3>Set up ${esc(p.name)} <span class="muted">(${esc(p.company)})</span> <span class="pill ${RISK[p.risk][0]}">${RISK[p.risk][1]}</span></h3>
+    <div class="danger-box">${p.agreement_text.split("\n\n").map(x => `<p>${esc(x)}</p>`).join("")}</div>
+    <table class="small kv"><tr><th>Where it goes</th><td>${esc(p.where)}</td></tr><tr><th>What happens to it</th><td>${esc(p.data)}</td></tr>
+      <tr><th>Cost</th><td>${esc(p.cost)}</td></tr></table>
+    <h4>How to get an API key</h4>
+    <ol class="small">${p.key_steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="small"><a href="${esc(p.key_url)}" target="_blank" rel="noopener">Open ${esc(p.key_url)} ↗</a></p>
+    <h4>Your agreement</h4>
+    <label class="tick"><input type="checkbox" data-c="read_warning"><span>I have read this warning in full.</span></label>
+    <label class="tick"><input type="checkbox" data-c="journal_policies"><span>I will use ${esc(p.name)} only for journals whose reviewer guidelines allow sending the manuscript to an outside AI service, and I will check that for every article.</span></label>
+    <label class="tick"><input type="checkbox" data-c="responsible"><span>I alone am responsible for every manuscript I send. Revigil and its authors are not.</span></label>
+    ${k === "deepseek" ? `<label class="tick"><input type="checkbox" data-c="deepseek_china"><span>I understand the manuscript will be stored on servers in the People's Republic of China, possibly indefinitely.</span></label>` : ""}
+    <label class="small">Type <code>${esc(phrase)}</code><input id="c-phrase" autocomplete="off" style="width:100%"></label>
+    <div class="form" style="margin-top:8px"><label>API key${p.has_key ? " (saved; leave empty to keep it)" : ""}<input id="c-key" type="password" autocomplete="off"></label>
+      <label>Model<input id="c-model" value="${esc(p.model)}"></label></div>
+    <p class="small muted">Model: ${esc(p.models_hint)}.</p>
+    <div id="c-msg"></div>
+    <div style="text-align:right;margin-top:10px"><button class="b ghost" id="c-cancel">Cancel</button> <button class="b danger-solid" id="c-ok" disabled>Accept and save</button></div>`);
+  const boxes = [...dlg.querySelectorAll("[data-c]")];
+  const check = () => $("#c-ok").disabled = !(boxes.every(x => x.checked) && $("#c-phrase").value.trim() === phrase && ($("#c-key").value.trim() || p.has_key));
+  boxes.forEach(x => x.onchange = check); $("#c-phrase").oninput = check; $("#c-key").oninput = check;
+  $("#c-cancel").onclick = () => dlg.close();
+  $("#c-ok").onclick = async () => {
+    const body = { provider: k, phrase: $("#c-phrase").value.trim(), api_key: $("#c-key").value.trim(), model: $("#c-model").value.trim(),
+      checks: Object.fromEntries(boxes.map(x => [x.dataset.c, x.checked])) };
+    try { await api("/api/cloud/accept", body); dlg.close(); toast(`${p.name} set up. Revigil will ask you again for every article.`); renderCloudCard(); }
+    catch (e) { $("#c-msg").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
+  };
+}
+
+// per article: the journal must allow it; the reviewer types the journal's name. Resolves to the confirmation or null.
+function cloudConfirm(p, journal) {
+  return new Promise(res => {
+    const want = journal || "ALLOWED";
+    const dlg = dialog(`<h3>☁️ Send this manuscript to ${esc(p.name)}?</h3>
+      <div class="danger-box"><p>The full text of this unpublished manuscript will leave your computer and be processed on ${esc(p.where)}</p>
+        <p>${esc(p.data)}</p></div>
+      <p>Journal: <b>${esc(journal || "unknown")}</b></p>
+      <label class="tick"><input type="checkbox" data-k="journal_allows"><span>I have checked the reviewer guidelines of <b>${esc(journal || "this journal")}</b>: they allow reviewers to use an outside AI service such as ${esc(p.name)} on the manuscript.</span></label>
+      <label class="tick"><input type="checkbox" data-k="responsible"><span>I take responsibility for this, and I will disclose the AI use if the journal asks.</span></label>
+      <label class="small">${journal ? "Type the journal's name to confirm" : "The journal is unknown: type ALLOWED to confirm"}<input id="cc-typed" autocomplete="off" placeholder="${esc(want)}" style="width:100%"></label>
+      <p class="small muted">Recorded with the article (time, provider, what you typed). Choose <b>Local AI</b> instead to keep the manuscript on this computer.</p>
+      <div style="text-align:right;margin-top:10px"><button class="b ghost" id="cc-no">Cancel</button> <button class="b danger-solid" id="cc-yes" disabled>Send to ${esc(p.name)}</button></div>`);
+    const ks = [...dlg.querySelectorAll("[data-k]")];
+    const norm = s => s.toLowerCase().replace(/\s+/g, " ").trim();
+    const check = () => $("#cc-yes").disabled = !(ks.every(x => x.checked) && norm($("#cc-typed").value) === norm(want));
+    ks.forEach(x => x.onchange = check); $("#cc-typed").oninput = check;
+    const done = v => { dlg.close(); res(v); };
+    $("#cc-no").onclick = () => done(null);
+    dlg.oncancel = () => res(null);
+    $("#cc-yes").onclick = () => done({ journal_allows: true, responsible: true, typed: $("#cc-typed").value.trim() });
+  });
 }
 
 // ---------------- the agreement (first start) ----------------
@@ -546,11 +656,17 @@ async function openSteps(key) {
   $("#st-open").onclick = () => run($("#st-open"), "/api/intake/open", "Opening...");
   $("#st-folder").onclick = async () => { const r = await run($("#st-folder"), "/api/intake/folder", "Creating..."); if (r) { OV = null; openSteps(key); } };
   $("#st-proc").onclick = async () => {
-    const s = await api("/api/settings");
-    let cloud = false;
-    if (s.cloud_ai_enabled) cloud = confirm(`Hand this article to Claude Code (cloud AI)?\n\nOnly if ${st.journal || "this journal"} explicitly allows reviewers to use AI tools that send the manuscript to an outside service. You are responsible for that.\n\nOK: Claude Code.   Cancel: local AI only (the manuscript stays on this computer).`);
+    const cs = (await api("/api/cloud/status")).providers;
+    let body = { key };
+    if (cs.claude.accepted && confirm("Also hand this article to Claude Code (cloud AI)?\n\nOK: you will be asked to confirm that the journal allows it.\nCancel: local AI only; the manuscript stays on this computer.")) {
+      $("#popup").close();
+      const c = await cloudConfirm({ ...cs.claude, name: "Claude Code (Anthropic)" }, st.journal || "");
+      if (!c) { openSteps(key); return; }
+      body = { key, cloud_ok: true, confirm: c };
+      await openSteps(key);
+    }
     const btn = $("#st-proc"); btn.disabled = true; btn.textContent = "Preparing files...";
-    try { const r = await api("/api/intake/process", { key, cloud_ok: cloud }); OV = null; setTimeout(() => openSteps(key).then(() => msg(r.message)), 300); }
+    try { const r = await api("/api/intake/process", body); OV = null; setTimeout(() => openSteps(key).then(() => msg(r.message)), 300); }
     catch (e) { msg(e.message); btn.disabled = false; btn.textContent = "Process"; }
   };
   if ($("#st-refresh")) $("#st-refresh").onclick = e => { e.preventDefault(); openSteps(key); };
@@ -584,6 +700,14 @@ const TABS = ["overview", "articles", "mail", "skill", "settings", "help"];
 function fromHash() {
   const [tab, arg] = decodeURIComponent(location.hash.slice(1)).split("/");
   if (tab === "popup365") { show("settings"); show365("example.org"); return true; }
+  if (tab === "cloudsetup" || tab === "cloudconfirm") {      // used by the help pages and screenshots
+    show("settings");
+    api("/api/cloud/status").then(cs => {
+      const p = cs.providers[arg] || cs.providers.claude;
+      if (tab === "cloudsetup") cloudSetup(arg in cs.providers ? arg : "claude", p, cs.phrase); else cloudConfirm(p, "Example Journal");
+    });
+    return true;
+  }
   if (TABS.includes(tab)) { show(tab, arg); return true; }
   return false;
 }

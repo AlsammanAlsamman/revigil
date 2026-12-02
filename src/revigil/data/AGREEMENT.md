@@ -24,7 +24,7 @@ Some journals go further and do not allow AI assistance of any kind, even on you
 ## 4. What Revigil does by default
 
 - **AI runs on your own computer.** Revigil's AI features use open, openly published models through [Ollama](https://ollama.com) on this computer. The manuscript text never leaves it. After you accept this agreement, Revigil offers to download the recommended model.
-- **Cloud AI only if you choose it, provider by provider.** Revigil can also send a manuscript to **Claude** (Anthropic), **ChatGPT** (OpenAI) or **DeepSeek** through their APIs, using your own API key. All three are off by default. Before one can be used:
+- **Cloud AI only if you choose it, provider by provider.** Revigil can also hand a manuscript to **Claude** (Anthropic), **ChatGPT** (OpenAI), **DeepSeek**, or another AI tool you name: either by opening their app (**Claude Code**, **Codex**, or your tool) on the article, signed in with your own account, or through their API with your own API key. All are off by default. Before one can be used:
   - you read its own warning (where the data goes, how long it is kept, whether it may be used for training), tick each statement and type a sentence of acceptance;
   - for **every article**, you confirm that the journal allows it and type the journal's name;
   - Revigil records each use, with the article, the provider and the time, so you can account for it later.

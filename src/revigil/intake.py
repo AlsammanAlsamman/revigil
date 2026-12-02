@@ -164,14 +164,11 @@ def open_path(p: Path) -> None:
         subprocess.Popen(["xdg-open", str(p)])
 
 
-def _claude() -> str | None:
-    return shutil.which("claude") or next((str(p) for p in (Path.home() / ".local" / "bin" / "claude.exe",) if p.exists()), None)
+def process(key: str, agent: str | None = None) -> dict:
+    """Prepare the files dropped in inbox/, then start the local AI reading, or (only if allowed) an AI app.
 
-
-def process(key: str, cloud_ok: bool = False) -> dict:
-    """Prepare the files dropped in inbox/, then start the local AI reading, or (only if allowed) Claude Code.
-
-    cloud_ok: the server checked the Claude agreement and this article's confirmation (journal name typed)."""
+    agent: a provider whose app (Claude Code, Codex, your own command) should open the article; the server has
+    checked that provider's agreement and this article's confirmation (journal name typed) before passing it."""
     from .prepare import prepare
     st = status(key)
     if not st["article"]:
@@ -186,32 +183,56 @@ def process(key: str, cloud_ok: bool = False) -> dict:
             log(f"prepare {aid} round {rnd} failed: {e}")
             raise RuntimeError(f"preparing the files failed: {e}")
         log(f"prepare {aid} round {rnd}:\n{report[-2000:]}")
-    settings = load_settings()
-    if not cloud_ok:                # checked by the server: Claude agreement + per-article confirmation
+    if not agent:
         return {"article": aid, "round": rnd, "next": "local",
                 "message": f"Files prepared. Open {aid} under Articles to run the checks and the local AI reading."}
-    return _launch_claude(st, aid, rnd)
+    r = launch_agent(agent, aid, rnd, st.get("title"))
+    r["message"] = "Files prepared. " + r["message"]
+    return r
 
 
-def _launch_claude(st: dict, aid: str, rnd: int) -> dict:
-    """Cloud AI, only after the reviewer's per-article confirmation (see AGREEMENT.md)."""
-    if sys.platform != "win32":
-        raise RuntimeError("Opening Claude Code from Revigil works on Windows only; start it yourself in the workspace.")
-    exe = _claude()
+def review_prompt(aid: str, rnd: int, title: str | None) -> str:
+    """What the AI app is asked to do: agent-neutral, using the workspace's reviewer instructions when they exist."""
+    title = re.sub(r'["%^&|<>!\r\n]', "'", title or aid)        # safe inside a console command
+    skills = WORKSPACE / ".claude" / "skills"
+    guide = (" Follow the reviewer instructions in .claude/skills/peer-review/SKILL.md, and use "
+             ".claude/skills/article-intake/SKILL.md to fill in article.json from the manuscript first."
+             if (skills / "peer-review" / "SKILL.md").exists() else
+             " Write a constructive peer review in three sections (Writing, Results, Discussion) as short numbered points, "
+             "and save it as review.txt in the round folder.")
+    return (f"Review article '{title}' ({aid}), round {rnd}. Its files are in articles/{aid}/round-{rnd}/: the manuscript "
+            f"in manuscript/, the extracted text in prepared/, and Revigil's checks (statistics, references, authors, AI "
+            f"reading) in checks/ as JSON.{guide}"
+            + (" Check the earlier round's points against the authors' response in response-to-reviewers/." if rnd > 1 else ""))
+
+
+def launch_agent(provider: str, aid: str, rnd: int, title: str | None = None) -> dict:
+    """Open the provider's AI app (Claude Code, Codex, or the reviewer's own command) on this article.
+
+    Only called after the server checked the provider agreement and this article's confirmation (AGREEMENT.md)."""
+    from . import cloud
+    settings = load_settings()
+    exe = cloud.find_agent(provider, settings)
+    st = cloud.status(settings)[provider]
+    name = st["agent"]["name"] if provider != "other" else (st["agent"]["command"] or "your AI tool")
     if not exe:
-        raise RuntimeError("files prepared, but Claude Code (claude) was not found on this computer")
-    title = st.get("title") or aid
-    title = re.sub(r'["%^&|<>!\r\n]', "'", title)       # safe inside the console title and the prompt
-    prompt = (f"Review article '{title}' ({aid}), round {rnd}, with the peer-review skill. The files are in articles/{aid}/round-{rnd}/ "
-              f"(prepared text in prepared/). Use the article-intake skill to fill in article.json from the manuscript first"
-              + (", and check the earlier round's points against the authors' response." if rnd > 1 else "."))
-    # a small launcher: window title + the article title on top, then Claude Code (values come in through the environment)
+        raise RuntimeError(f"{name} was not found on this computer: see Settings → Cloud AI for how to install it")
+    extra = (st["agent"]["command"].split()[1:] if provider == "other" else [])
+    prompt = review_prompt(aid, rnd, title)
+    if sys.platform != "win32":
+        import shlex
+        cmd = " ".join(shlex.quote(x) for x in [exe, *extra, prompt])
+        return {"article": aid, "round": rnd, "next": "cloud", "command": cmd,
+                "message": f"Open a terminal in {WORKSPACE} and run:\n{cmd}"}
+    clean = lambda s: re.sub(r'["%^&|<>!\r\n]', "", s)
+    # a small launcher: window title + the article on top, then the app (values come in through the environment)
     bat = CACHE / "review-launch.cmd"
     bat.write_text("\r\n".join(["@echo off", "title Revigil review: %RV_TITLE%", "echo.", "echo   Article: %RV_TITLE%",
-                                "echo   Folder:  %RV_ID%, round %RV_ROUND%", "echo.", '"%RV_EXE%" "%RV_PROMPT%"', ""]),
-                   encoding="utf-8")
-    env = {**os.environ, "RV_TITLE": title[:200], "RV_ID": aid, "RV_ROUND": str(rnd), "RV_EXE": exe, "RV_PROMPT": prompt}
+                                "echo   Folder:  %RV_ID%, round %RV_ROUND%", "echo   AI app:  %RV_NAME%", "echo.",
+                                '"%RV_EXE%" %RV_ARGS% "%RV_PROMPT%"', ""]), encoding="utf-8")
+    env = {**os.environ, "RV_TITLE": clean(title or aid)[:200], "RV_ID": aid, "RV_ROUND": str(rnd), "RV_EXE": exe,
+           "RV_NAME": clean(name), "RV_ARGS": " ".join(clean(x) for x in extra), "RV_PROMPT": prompt}
     subprocess.Popen(["cmd.exe", "/k", str(bat)], cwd=WORKSPACE, env=env, creationflags=getattr(subprocess, "CREATE_NEW_CONSOLE", 0))
-    log(f"cloud AI: Claude Code started for {aid} round {rnd} after the reviewer's confirmation")
+    log(f"cloud AI: {name} opened for {aid} round {rnd} after the reviewer's confirmation")
     return {"article": aid, "round": rnd, "next": "cloud",
-            "message": f"Files prepared. Claude Code opened in a new window for {aid} (you confirmed the journal allows it)."}
+            "message": f"{name} opened in a new window for {aid} (you confirmed the journal allows it)."}

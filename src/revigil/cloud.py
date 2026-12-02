@@ -71,7 +71,69 @@ PROVIDERS = {
         "risk": "very high",
         "cost": "Low per-token prices; see api-docs.deepseek.com/quick_start/pricing.",
     },
+    "other": {
+        "name": "Other AI app", "company": "a tool you choose", "module": None,
+        "default_model": "",
+        "models_hint": "",
+        "key_url": "",
+        "key_steps": [],
+        "where": "wherever that tool sends it: Revigil cannot know.",
+        "data": "Find out from the tool's own privacy terms where it sends your files, how long they are kept, and whether "
+                "they may be used for training, before you use it on a manuscript.",
+        "risk": "high",
+        "cost": "Depends on the tool.",
+    },
 }
+
+# The AI apps that sign in with your own account (no API key): Revigil opens them in a console window inside the
+# article's round folder, with a review prompt. They read the manuscript files and send them to their company.
+AGENTS = {
+    "claude": {"name": "Claude Code", "exe": "claude",
+               "paths": ["~/.local/bin/claude.exe", "~/.local/bin/claude"],
+               "install": ["Install Claude Code: see claude.com/claude-code (Windows, macOS, Linux), or run "
+                           "npm install -g @anthropic-ai/claude-code.",
+                           "Open a terminal, run claude once and sign in with your Claude account (Pro, Max, Team or Enterprise).",
+                           "Come back here: Revigil finds it by itself."],
+               "app_data": "Claude Code signed in with a personal Claude plan follows Anthropic's consumer terms: whether "
+                           "your conversations may be used to improve Claude depends on your privacy settings at "
+                           "claude.ai (Settings → Privacy). Team and Enterprise plans follow commercial terms."},
+    "openai": {"name": "Codex CLI", "exe": "codex",
+               "paths": ["%LOCALAPPDATA%/Programs/OpenAI/Codex/bin/codex.exe"],
+               "install": ["Install the Codex CLI: see openai.com/codex, or run npm install -g @openai/codex.",
+                           "Open a terminal, run codex once and sign in with your ChatGPT account (Plus, Pro, Business, ...).",
+                           "Come back here: Revigil finds it by itself."],
+               "app_data": "Codex signed in with a personal ChatGPT plan follows OpenAI's consumer terms: your content may "
+                           "be used to train models unless you turn this off in ChatGPT (Settings → Data controls → "
+                           "Improve the model for everyone). Business and Enterprise plans are not used for training by default."},
+    "other": {"name": "your command", "exe": None, "paths": [],
+              "install": ["Install the AI tool you want to use (for example Gemini CLI or aider) and sign in to it.",
+                          "Type below the command that starts it (for example gemini). Revigil passes the review "
+                          "prompt as its last argument."],
+              "app_data": "Revigil cannot check what this tool does with the files: read its privacy terms first."},
+}
+
+
+def find_agent(provider: str, settings=None) -> str | None:
+    """Full path of the provider's AI app (Claude Code, Codex, or the user's command), or None."""
+    import os
+    import shutil
+    a = AGENTS.get(provider)
+    if not a:
+        return None
+    exe = a["exe"]
+    if provider == "other":
+        cmd = (((settings or load_settings()).get("cloud") or {}).get("other") or {}).get("command") or ""
+        exe = cmd.split()[0] if cmd.split() else None
+        if not exe:
+            return None
+    found = shutil.which(exe) or shutil.which(exe + ".cmd") or shutil.which(exe + ".exe")
+    if found:
+        return found
+    for p in a["paths"]:
+        p = os.path.expandvars(os.path.expanduser(p))
+        if os.path.exists(p):
+            return p
+    return None
 
 # the consent the current article run carries (set by aicheck.run after the server checked it)
 CONSENT: contextvars.ContextVar = contextvars.ContextVar("revigil_cloud_consent", default=None)
@@ -94,16 +156,23 @@ def status(settings=None) -> dict:
     for p, meta in PROVIDERS.items():
         c = (s.get("cloud") or {}).get(p) or {}
         accepted = (c.get("agreement") or {}).get("version") == CLOUD_AGREEMENT_VERSION
+        has_key = bool(meta["module"]) and bool(get_key(p))
+        agent = AGENTS.get(p)
+        found = find_agent(p, s) if agent else None
         out[p] = {**{k: v for k, v in meta.items() if k not in ("module", "base_url")},
-                  "accepted": accepted, "accepted_at": (c.get("agreement") or {}).get("at"),
-                  "has_key": bool(get_key(p)), "model": c.get("model") or meta["default_model"],
-                  "ready": accepted and bool(get_key(p))}
+                  "api": bool(meta["module"]), "accepted": accepted, "accepted_at": (c.get("agreement") or {}).get("at"),
+                  "has_key": has_key, "model": c.get("model") or meta["default_model"],
+                  "ready": accepted and has_key,                       # usable for the AI reading inside Revigil
+                  "agent": ({"name": agent["name"], "install": agent["install"], "app_data": agent["app_data"],
+                             "found": found, "command": c.get("command", "")} if agent else None),
+                  "agent_ready": bool(accepted and found)}             # usable to open the article in the app
     return out
 
 
 def agreement_text(provider: str) -> str:
     m = PROVIDERS[provider]
-    return (f"Sending a manuscript to {m['name']} ({m['company']}) means its full text leaves your computer and is processed on "
+    via = f" (through its API or through {AGENTS[provider]['name']})" if provider in AGENTS and provider != "other" else ""
+    return (f"Sending a manuscript to {m['name']}{via} means its full text leaves your computer and is processed on "
             f"{m['where']} See below what the company does with it.\n\n"
             "Most journals and funders forbid uploading an unpublished manuscript, or any part of it, to a generative AI "
             "service: among them Elsevier, the ICMJE recommendations, the US NIH (NOT-OD-23-149) and the Science journals. "
@@ -125,15 +194,18 @@ def accept(provider: str, body: dict) -> dict:
         raise ValueError(f'type the sentence exactly: {PHRASE}')
     if provider == "deepseek" and checks.get("deepseek_china") is not True:
         raise ValueError("confirm that you understand the data goes to servers in China")
-    key = str(body.get("api_key") or "").strip()
-    if not key and not get_key(provider):
-        raise ValueError("paste your API key")
+    key = str(body.get("api_key") or "").strip()          # optional: the AI app (Claude Code, Codex) needs no key
+    command = " ".join(str(body.get("command") or "").split())[:200]
+    if provider == "other" and not command:
+        raise ValueError("type the command that starts your AI tool")
     s = load_settings()
     cloud = s.setdefault("cloud", {})
     cloud[provider] = {"agreement": {"version": CLOUD_AGREEMENT_VERSION, "at": datetime.now().isoformat(timespec="seconds"),
                                      "statements": sorted(k for k, v in checks.items() if v is True)},
                        "model": str(body.get("model") or PROVIDERS[provider]["default_model"]).strip()[:80]}
-    if key:
+    if command:
+        cloud[provider]["command"] = command
+    if key and PROVIDERS[provider]["module"]:
         keyring.set_password(KEYRING_SERVICE, _key_name(provider), key)
     save_settings(s)
     log(f"cloud AI: {provider} agreement v{CLOUD_AGREEMENT_VERSION} accepted")

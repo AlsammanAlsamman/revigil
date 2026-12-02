@@ -128,6 +128,15 @@ async function renderArticle(id) {
   // the AI card: local by default; a cloud provider only when set up, and then with a per-article confirmation
   let cloudSt = {};
   try { cloudSt = (await api("/api/cloud/status")).providers; } catch (e) { }
+  if (Object.values(cloudSt).some(p => p.agent_ready)) {      // 🤖 open the article in Claude Code / Codex / your tool
+    $(".back", el).insertAdjacentHTML("afterend", ` <button class="b ghost" id="open-app" title="Sends the manuscript to that company: asks you to confirm the journal allows it">🤖 Open in an AI app…</button>`);
+    $("#open-app").onclick = async () => {
+      const c = await appConsent(a.journal || "");
+      if (!c) return;
+      try { toast((await api(`/api/article/${encodeURIComponent(id)}/agent`, { provider: c.agent, confirm: c.confirm, round: cur.round })).message); }
+      catch (e) { toast(e.message); }
+    };
+  }
   const ready = Object.entries(cloudSt).filter(([, p]) => p.ready);
   if (ready.length) {
     $('[data-run="ai"]').insertAdjacentHTML("beforebegin", `<select data-engine class="small" title="Where the manuscript is read">
@@ -458,25 +467,34 @@ async function renderCloudCard() {
   let cs;
   try { cs = await api("/api/cloud/status"); } catch (e) { box.innerHTML = `<h3>Cloud AI</h3><p class="note">${esc(e.message)}</p>`; return; }
   const P = cs.providers;
+  for (const [k, p] of Object.entries(P)) p.provider_app = appName(k, p);
+  const appCell = p => !p.agent ? "" : p.agent.found
+    ? `<span class="pill good">✓ ${esc(p.provider_app)}</span> <span class="muted">found</span>`
+    : `<span class="pill">${esc(p.provider_app)}</span> <span class="muted">not installed</span>`;
   box.innerHTML = `<h3>Cloud AI <span class="pill">off by default</span></h3>
     <div class="danger-box"><b>⚠️ Read this first.</b> A cloud AI reads the manuscript on the company's servers, not on your computer.
       <b>Most journals and funders forbid this</b> for unpublished manuscripts (Elsevier, ICMJE, NIH, the <i>Science</i> journals and many more).
       Use a cloud AI only for journals whose reviewer guidelines explicitly allow it. <b>You alone are responsible.</b>
-      Each provider needs its own agreement and your own API key, and Revigil asks you again for every article and records each use.</div>
-    <div class="scroll"><table class="small"><tr><th>Provider</th><th>Where the manuscript goes</th><th>Status</th><th></th></tr>
+      Each provider needs its own agreement, and Revigil asks you again for every article and records each use.</div>
+    <p class="small"><b>Two ways to use a provider, both optional:</b> 🤖 <b>its app</b> (Claude Code, Codex, or another AI tool you name) with
+      your normal account, <b>no API key needed</b>: Revigil opens the app on the article with a review prompt, as ReviewerManager did; or
+      🔑 <b>an API key</b>, so the <b>AI reading</b> card inside Revigil can use that model.</p>
+    <div class="scroll"><table class="small"><tr><th>Provider</th><th>Where the manuscript goes</th><th>🤖 App</th><th>🔑 API</th><th>Status</th><th></th></tr>
     ${Object.entries(P).map(([k, p]) => `<tr><td><b>${esc(p.name)}</b><br><span class="muted">${esc(p.company)}</span>
         <span class="pill ${RISK[p.risk][0]}">${RISK[p.risk][1]}</span></td>
       <td>${esc(p.where)}</td>
-      <td>${p.ready ? `<span class="pill good">ready</span> <span class="muted">${esc(p.model)}</span><br><span class="muted">agreed ${esc((p.accepted_at || "").slice(0, 10))}</span>`
-          : p.accepted ? `<span class="pill warn">API key missing</span>` : `<span class="pill">not set up</span>`}</td>
-      <td style="white-space:nowrap">${p.ready ? `<button class="b ghost small" data-cmodels="${k}">Change model</button> ` : ""}
-        <button class="b ${p.ready ? "ghost" : ""} small" data-csetup="${k}">${p.ready ? "Settings" : "Set up…"}</button>
+      <td>${appCell(p) || `<span class="muted">-</span>`}</td>
+      <td>${!p.api ? `<span class="muted">-</span>` : p.has_key ? `<span class="pill good">✓ key</span> <span class="muted">${esc(p.model)}</span>` : `<span class="muted">no key</span>`}</td>
+      <td>${p.accepted ? `<span class="pill ${p.ready || p.agent_ready ? "good" : "warn"}">${p.ready || p.agent_ready ? "ready" : "agreed"}</span><br><span class="muted">${esc((p.accepted_at || "").slice(0, 10))}</span>`
+          : `<span class="pill">not set up</span>`}</td>
+      <td style="white-space:nowrap">${p.ready ? `<button class="b ghost small" data-cmodels="${k}">Model</button> ` : ""}
+        <button class="b ${p.accepted ? "ghost" : ""} small" data-csetup="${k}">${p.accepted ? "Settings" : "Set up…"}</button>
         ${p.accepted ? ` <button class="b danger small" data-cremove="${k}">Remove</button>` : ""}</td></tr>`).join("")}</table></div>
-    <p class="small muted">Where cloud AI can be used: the <b>AI reading</b> card of an article (choose the provider next to <b>Run</b>), and for Claude also the
-      <b>Process</b> step (hand the article to Claude Code). Every use is logged in <code>cloud_ai_log.jsonl</code> in Revigil's data folder and in the article's <code>checks/</code> folder.</p>`;
+    <p class="small muted">Where it is used: 🤖 <b>Open in an AI app</b> on an article page and in the <b>Process</b> step; 🔑 the <b>AI reading</b> card (choose the
+      provider next to <b>Run</b>). Every use is logged in <code>cloud_ai_log.jsonl</code> in Revigil's data folder and in the article's <code>checks/</code> folder.</p>`;
   box.querySelectorAll("[data-csetup]").forEach(b => b.onclick = () => cloudSetup(b.dataset.csetup, P[b.dataset.csetup], cs.phrase));
   box.querySelectorAll("[data-cremove]").forEach(b => b.onclick = async () => {
-    if (!confirm(`Remove ${P[b.dataset.cremove].name}: its agreement and the saved API key?`)) return;
+    if (!confirm(`Remove ${P[b.dataset.cremove].name}: its agreement and any saved API key?`)) return;
     await api("/api/cloud/remove", { provider: b.dataset.cremove }); toast("Removed"); renderCloudCard();
   });
   box.querySelectorAll("[data-cmodels]").forEach(b => b.onclick = async () => {
@@ -489,6 +507,8 @@ async function renderCloudCard() {
   });
 }
 
+const appName = (k, p) => !p.agent ? "" : k === "other" ? (p.agent.command || "your AI tool") : p.agent.name;
+
 function dialog(html) {
   const dlg = $("#cloud");
   $("#cloud-body").innerHTML = html;
@@ -497,34 +517,70 @@ function dialog(html) {
 }
 
 function cloudSetup(k, p, phrase) {
+  const ag = p.agent;
   const dlg = dialog(`<h3>Set up ${esc(p.name)} <span class="muted">(${esc(p.company)})</span> <span class="pill ${RISK[p.risk][0]}">${RISK[p.risk][1]}</span></h3>
     <div class="danger-box">${p.agreement_text.split("\n\n").map(x => `<p>${esc(x)}</p>`).join("")}</div>
     <table class="small kv"><tr><th>Where it goes</th><td>${esc(p.where)}</td></tr><tr><th>What happens to it</th><td>${esc(p.data)}</td></tr>
+      ${ag ? `<tr><th>Through the app</th><td>${esc(ag.app_data)}</td></tr>` : ""}
       <tr><th>Cost</th><td>${esc(p.cost)}</td></tr></table>
-    <h4>How to get an API key</h4>
-    <ol class="small">${p.key_steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
-    <p class="small"><a href="${esc(p.key_url)}" target="_blank" rel="noopener">Open ${esc(p.key_url)} ↗</a></p>
+    ${ag ? `<h4>🤖 Way 1: ${k === "other" ? "your own AI tool" : `the ${esc(ag.name)} app`} (no API key)</h4>
+      <p class="small">Revigil opens it in a console window inside the article's folder, with a review prompt, as ReviewerManager did.
+        ${ag.found ? `<span class="pill good">✓ found: ${esc(ag.found)}</span>` : `<span class="pill">not found on this computer</span>`}</p>
+      <ol class="small">${ag.install.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      ${k === "other" ? `<label class="small">Command that starts your AI tool<input id="c-cmd" value="${esc(ag.command || "")}" placeholder="gemini" style="width:100%"></label>` : ""}` : ""}
+    ${p.api ? `<h4>🔑 ${ag ? "Way 2 (optional)" : "How to use it"}: an API key, for the AI reading inside Revigil</h4>
+      <ol class="small">${p.key_steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+      <p class="small"><a href="${esc(p.key_url)}" target="_blank" rel="noopener">Open ${esc(p.key_url)} ↗</a></p>
+      <div class="form"><label>API key ${p.has_key ? "(saved; leave empty to keep it)" : ag ? "(optional)" : ""}<input id="c-key" type="password" autocomplete="off"></label>
+        <label>Model<input id="c-model" value="${esc(p.model)}"></label></div>
+      <p class="small muted">Model: ${esc(p.models_hint)}.</p>` : ""}
     <h4>Your agreement</h4>
     <label class="tick"><input type="checkbox" data-c="read_warning"><span>I have read this warning in full.</span></label>
     <label class="tick"><input type="checkbox" data-c="journal_policies"><span>I will use ${esc(p.name)} only for journals whose reviewer guidelines allow sending the manuscript to an outside AI service, and I will check that for every article.</span></label>
     <label class="tick"><input type="checkbox" data-c="responsible"><span>I alone am responsible for every manuscript I send. Revigil and its authors are not.</span></label>
     ${k === "deepseek" ? `<label class="tick"><input type="checkbox" data-c="deepseek_china"><span>I understand the manuscript will be stored on servers in the People's Republic of China, possibly indefinitely.</span></label>` : ""}
     <label class="small">Type <code>${esc(phrase)}</code><input id="c-phrase" autocomplete="off" style="width:100%"></label>
-    <div class="form" style="margin-top:8px"><label>API key${p.has_key ? " (saved; leave empty to keep it)" : ""}<input id="c-key" type="password" autocomplete="off"></label>
-      <label>Model<input id="c-model" value="${esc(p.model)}"></label></div>
-    <p class="small muted">Model: ${esc(p.models_hint)}.</p>
     <div id="c-msg"></div>
     <div style="text-align:right;margin-top:10px"><button class="b ghost" id="c-cancel">Cancel</button> <button class="b danger-solid" id="c-ok" disabled>Accept and save</button></div>`);
   const boxes = [...dlg.querySelectorAll("[data-c]")];
-  const check = () => $("#c-ok").disabled = !(boxes.every(x => x.checked) && $("#c-phrase").value.trim() === phrase && ($("#c-key").value.trim() || p.has_key));
-  boxes.forEach(x => x.onchange = check); $("#c-phrase").oninput = check; $("#c-key").oninput = check;
+  const val = id => ($("#" + id) ? $("#" + id).value.trim() : "");
+  // DeepSeek has no app: it needs the key. "Other" needs its command. Claude and ChatGPT work with the app alone.
+  const check = () => $("#c-ok").disabled = !(boxes.every(x => x.checked) && val("c-phrase") === phrase
+    && (k !== "deepseek" || val("c-key") || p.has_key) && (k !== "other" || val("c-cmd")));
+  dlg.querySelectorAll("input").forEach(x => { x.oninput = check; x.onchange = check; });
   $("#c-cancel").onclick = () => dlg.close();
   $("#c-ok").onclick = async () => {
-    const body = { provider: k, phrase: $("#c-phrase").value.trim(), api_key: $("#c-key").value.trim(), model: $("#c-model").value.trim(),
+    const body = { provider: k, phrase: val("c-phrase"), api_key: val("c-key"), model: val("c-model"), command: val("c-cmd"),
       checks: Object.fromEntries(boxes.map(x => [x.dataset.c, x.checked])) };
     try { await api("/api/cloud/accept", body); dlg.close(); toast(`${p.name} set up. Revigil will ask you again for every article.`); renderCloudCard(); }
     catch (e) { $("#c-msg").innerHTML = `<p class="note">${esc(e.message)}</p>`; }
   };
+}
+
+// choose which AI app opens the article (when more than one is ready). Resolves to the provider key or null.
+function chooseApp(apps) {
+  if (apps.length === 1) return Promise.resolve(apps[0][0]);
+  return new Promise(res => {
+    const dlg = dialog(`<h3>🤖 Open the article in which AI app?</h3>
+      ${apps.map(([k, p]) => `<p><button class="b" data-app="${k}">${esc(p.provider_app)}</button>
+        <span class="small muted">${esc(p.name)} · ${esc(p.where)}</span></p>`).join("")}
+      <div style="text-align:right"><button class="b ghost" id="app-no">Cancel</button></div>`);
+    dlg.querySelectorAll("[data-app]").forEach(b => b.onclick = () => { dlg.close(); res(b.dataset.app); });
+    $("#app-no").onclick = () => { dlg.close(); res(null); };
+    dlg.oncancel = () => res(null);
+  });
+}
+
+// the full path for one article: pick the app, confirm the journal allows it. Resolves to {agent, confirm} or null.
+async function appConsent(journal) {
+  const P = (await api("/api/cloud/status")).providers;
+  for (const [k, p] of Object.entries(P)) p.provider_app = appName(k, p);
+  const apps = Object.entries(P).filter(([, p]) => p.agent_ready);
+  if (!apps.length) { toast("No AI app is set up: Settings → Cloud AI"); return null; }
+  const k = await chooseApp(apps);
+  if (!k) return null;
+  const c = await cloudConfirm({ ...P[k], name: P[k].provider_app }, journal);
+  return c ? { agent: k, confirm: c } : null;
 }
 
 // per article: the journal must allow it; the reviewer types the journal's name. Resolves to the confirmation or null.
@@ -658,11 +714,11 @@ async function openSteps(key) {
   $("#st-proc").onclick = async () => {
     const cs = (await api("/api/cloud/status")).providers;
     let body = { key };
-    if (cs.claude.accepted && confirm("Also hand this article to Claude Code (cloud AI)?\n\nOK: you will be asked to confirm that the journal allows it.\nCancel: local AI only; the manuscript stays on this computer.")) {
+    if (Object.values(cs).some(p => p.agent_ready) && confirm("Also open this article in an AI app (Claude Code, Codex, ...)?\n\nOK: you choose the app and confirm that the journal allows it.\nCancel: local AI only; the manuscript stays on this computer.")) {
       $("#popup").close();
-      const c = await cloudConfirm({ ...cs.claude, name: "Claude Code (Anthropic)" }, st.journal || "");
+      const c = await appConsent(st.journal || "");
       if (!c) { openSteps(key); return; }
-      body = { key, cloud_ok: true, confirm: c };
+      body = { key, agent: c.agent, confirm: c.confirm };
       await openSteps(key);
     }
     const btn = $("#st-proc"); btn.disabled = true; btn.textContent = "Preparing files...";

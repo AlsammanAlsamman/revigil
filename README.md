@@ -155,13 +155,20 @@ Run on one NVIDIA RTX 4000 Ada (20 GB). A laptop without a GPU is several times 
 
 ## ☁️ Cloud AI: optional, at your own responsibility
 
-Some journals allow reviewers to use AI services, and some reviewers want a larger model for a hard manuscript. For those cases Revigil can also read a manuscript with **Claude** (Anthropic), **ChatGPT** (OpenAI) or **DeepSeek**, using **your own API key**. All three are **off by default**, and Revigil makes the risk impossible to miss:
+Some journals allow reviewers to use AI services, and some reviewers want a larger model for a hard manuscript. For those cases Revigil can also work with **Claude** (Anthropic), **ChatGPT** (OpenAI), **DeepSeek**, or **another AI tool you name**. All are **off by default**, and Revigil makes the risk impossible to miss.
+
+There are **two ways** to use a provider, both optional:
+
+- 🤖 **Its app, with no API key.** Revigil opens **Claude Code**, **OpenAI Codex CLI**, or any command-line AI tool you name (Gemini CLI, aider, ...) in a console window inside the article's folder, with a review prompt. This is how ReviewerManager works, and it uses your normal Claude or ChatGPT subscription.
+- 🔑 **An API key.** The *AI reading* card inside Revigil (abstract vs. results, claims, citations) uses that model directly. API use is billed per use, separately from any subscription.
 
 | | Where the manuscript goes | What the company does with it | Risk |
 |---|---|---|:-:|
 | **Claude** · Anthropic | Anthropic's servers (mainly US) | API inputs not used for training by default; kept for a limited period for safety monitoring | ⚠️ high |
 | **ChatGPT** · OpenAI | OpenAI's servers (mainly US) | API data not used for training by default; kept up to 30 days for abuse monitoring. *The ChatGPT app is different: chats can be used for training unless you opt out.* | ⚠️ high |
 | **DeepSeek** | Servers in the **People's Republic of China** | Its privacy policy: stored in mainland China, kept as long as necessary, may be used to improve its services. Many institutions forbid it for confidential material. **Revigil strongly advises against it.** | ⛔ very high |
+
+**Through the apps** (Claude Code, Codex) signed in with a **personal** plan, the companies' consumer terms apply, and your conversations may be used for training depending on your privacy settings: claude.ai → Settings → Privacy, or ChatGPT → Settings → Data controls. Team, Business and Enterprise plans follow commercial terms. For any other tool, read its own terms.
 
 <sub>Summaries of each company's published terms in December 2026. Policies change: read them yourself before relying on this.</sub>
 
@@ -172,13 +179,14 @@ Some journals allow reviewers to use AI services, and some reviewers want a larg
 **1. Set up a provider, once** (Settings → Cloud AI → *Set up…*)
 
 - Read the provider's own warning: where the data goes, how long it is kept, whether it may be used for training.
-- Follow the step-by-step guide to create an API key with that company. API use is paid per use, separately from any chat subscription.
+- Revigil finds **Claude Code** or **Codex** on your computer by itself, and shows how to install and sign in if they are missing. For another tool, type the command that starts it.
+- Optionally, follow the step-by-step guide to create an **API key** for the AI reading inside Revigil. DeepSeek has no app, so it needs a key.
 - Tick every statement and type <code>I ACCEPT THE RISK</code>. DeepSeek adds one more statement about storage in China.
 - The key goes into your operating system's credential store, never into a file.
 
 **2. Confirm it for every article**
 
-- On the article page, pick the provider next to **Run** in the *AI reading* card. 🔒 Local AI stays the default.
+- On the article page, click **🤖 Open in an AI app…**, or open it from the *Process* step. With an API key, you can also pick the provider next to **Run** in the *AI reading* card. 🔒 Local AI stays the default.
 - Confirm that this journal's reviewer guidelines allow it, accept responsibility, and **type the journal's name**.
 - Revigil records each use (time, provider, model, what you typed) with the article (`checks/cloud_consent.jsonl`) and in `cloud_ai_log.jsonl`. You can always account for it.
 
@@ -201,7 +209,7 @@ Some journals allow reviewers to use AI services, and some reviewers want a larg
 
 <p align="center"><img src="https://raw.githubusercontent.com/AlsammanAlsamman/revigil/main/docs/screenshots/cloud-providers.png" alt="Settings: the three cloud providers, off by default, with where the manuscript goes and the risk level" width="900"></p>
 
-The **Process** step can also hand an article to **Claude Code**. It uses the same Claude agreement and the same per-article confirmation.
+The review prompt points the app at the article's folder (the manuscript, the extracted text and Revigil's check results), and at your reviewer instructions (`.claude/skills/peer-review/SKILL.md`) when the workspace has them.
 
 ---
 
@@ -334,7 +342,7 @@ Web of Science Reviewer Recognition adds a review to your profile when the journ
 <details>
 <summary><b>Can I use Claude, ChatGPT or DeepSeek instead of the local model?</b></summary>
 
-Yes, if the journal allows it, and only after reading the warnings. See [Cloud AI](#cloud-ai). You need your own API key with that company: a ChatGPT Plus or Claude Pro subscription does not include API use. Revigil asks you to confirm for every article and records each use. For most journals, the local model is the only option that keeps you within the rules.
+Yes, if the journal allows it, and only after reading the warnings. See [Cloud AI](#cloud-ai). No API key is needed if you use the app: Revigil opens **Claude Code** or **Codex**, signed in with your normal subscription, on the article. An API key is optional, only for the AI reading inside Revigil. Revigil asks you to confirm for every article and records each use. For most journals, the local model is the only option that keeps you within the rules.
 </details>
 
 <details>

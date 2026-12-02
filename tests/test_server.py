@@ -116,3 +116,42 @@ def test_cloud_chat_refuses_without_consent():
     from revigil import cloud
     with pytest.raises(PermissionError):
         cloud.chat("claude", "claude-opus-5-5", "s", "p")
+
+
+def test_ai_app_needs_no_key_but_needs_consent(monkeypatch):
+    from revigil import cloud, intake
+    call("/api/agreement/accept", {"accept": True})
+    _prepared()
+    monkeypatch.setattr(cloud, "find_agent", lambda provider, settings=None: "C:/fake/claude.exe")
+    opened = []
+    monkeypatch.setattr(intake, "launch_agent", lambda provider, aid, rnd, title=None:
+                        opened.append((provider, aid, rnd)) or {"article": aid, "round": rnd, "next": "cloud", "message": "opened"})
+    try:
+        code, p = call("/api/cloud/accept", {"provider": "claude", "checks": CHECKS, "phrase": cloud.PHRASE})   # no API key
+        assert code == 200 and p["agent_ready"] and not p["ready"]          # the app works, the API reading does not
+        go = lambda confirm: call(f"/api/article/{AID}/agent", {"provider": "claude", "confirm": confirm})
+        assert go({})[0] == 400 and not opened
+        assert go({"journal_allows": True, "responsible": True, "typed": "Sample Reports"})[0] == 200
+        assert opened == [("claude", AID, 1)]
+        from revigil import store
+        assert "claude-app" in (store.round_dir(AID) / "checks" / "cloud_consent.jsonl").read_text(encoding="utf-8")
+    finally:
+        call("/api/cloud/remove", {"provider": "claude"})
+
+
+def test_other_app_needs_a_command():
+    from revigil import cloud
+    call("/api/agreement/accept", {"accept": True})
+    base = {"provider": "other", "checks": CHECKS, "phrase": cloud.PHRASE}
+    assert call("/api/cloud/accept", base)[0] == 400
+    try:
+        code, p = call("/api/cloud/accept", {**base, "command": "definitely-not-installed-tool --flag"})
+        assert code == 200 and p["agent"]["command"] == "definitely-not-installed-tool --flag" and not p["agent_ready"]
+    finally:
+        call("/api/cloud/remove", {"provider": "other"})
+
+
+def test_review_prompt_is_agent_neutral():
+    from revigil import intake
+    p = intake.review_prompt(AID, 2, 'A "title" & more')
+    assert AID in p and "round-2" in p and '"' not in p and "&" not in p and "response-to-reviewers" in p

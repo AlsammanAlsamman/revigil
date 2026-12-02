@@ -62,7 +62,7 @@ PROVIDERS = {
     "icloud.com": ("imap.mail.me.com", 993, "smtp.mail.me.com", 587),
 }
 
-AGREEMENT_VERSION = 2
+AGREEMENT_VERSION = 3
 
 DEFAULTS = {
     "workspace": "",                # empty: default_workspace()

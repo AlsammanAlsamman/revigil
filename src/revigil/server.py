@@ -136,6 +136,18 @@ class H(BaseHTTPRequestHandler):
                     else "the journal is unknown: type ALLOWED")
         return None
 
+    @classmethod
+    def _agent_ok(cls, provider: str, article: dict, confirm: dict) -> str | None:
+        """None when this article may be opened in the provider's AI app (no API key needed)."""
+        if provider not in cloud.AGENTS:
+            return "unknown AI app"
+        err = cls._cloud_ok(provider, article, confirm, key_needed=False)
+        if err:
+            return err
+        if not cloud.status()[provider]["agent_ready"]:
+            return f"{cloud.AGENTS[provider]['name']} was not found on this computer: see Settings → Cloud AI"
+        return None
+
     def _host_ok(self):
         host = (self.headers.get("Host") or "").split(":")[0]
         return host in ("127.0.0.1", "localhost")
@@ -367,21 +379,21 @@ class H(BaseHTTPRequestHandler):
                 return self._send(400, {"error": str(e)})
             return self._send(200, r if isinstance(r, dict) else {"message": r})
         if p == "/api/intake/process":
-            cloud_ok = False
-            if b.get("cloud_ok"):           # Claude Code: the same Claude agreement and the per-article confirmation
+            agent = None
+            if b.get("agent"):              # an AI app: that provider's agreement and this article's confirmation
+                agent = str(b["agent"])
                 st = intake.status(str(b.get("key", "")))
                 art = store.load_article(store.article_dir(st["article"])) if st.get("article") else {"journal": st.get("journal")}
-                err = self._cloud_ok("claude", art or {}, b.get("confirm") or {}, key_needed=False)
+                err = self._agent_ok(agent, art or {}, b.get("confirm") or {})
                 if err:
                     return self._send(400, {"error": err})
-                cloud_ok = True
             try:
-                r = intake.process(str(b.get("key", "")), cloud_ok=cloud_ok)
+                r = intake.process(str(b.get("key", "")), agent=agent)
             except RuntimeError as e:
                 return self._send(400, {"error": str(e)})
             if r.get("next") == "cloud":
                 rd = store.round_dir(r["article"], r["round"])
-                cloud.record_consent(rd, store.load_article(store.article_dir(r["article"])) or {}, "claude-code",
+                cloud.record_consent(rd, store.load_article(store.article_dir(r["article"])) or {}, f"{agent}-app",
                                      str((b.get("confirm") or {}).get("typed", "")))
             if r.get("next") == "local" and load_settings().get("ai_backend", "local") == "local":
                 rd = store.round_dir(r["article"], r["round"])
@@ -392,6 +404,23 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/mail/update":
             mailwatch.update_events(b)
             return self._send(200, {"ok": True})
+        m = re.fullmatch(r"/api/article/([A-Za-z0-9._-]+)/agent", p)
+        if m:                               # open the article in an AI app (Claude Code, Codex, your command)
+            aid, agent = m.group(1), str(b.get("provider") or "")
+            d = store.article_dir(aid)
+            rd = store.round_dir(aid, _int(b.get("round")))
+            if not d or not rd:
+                return self._send(404, {"error": "no such article"})
+            art = store.load_article(d)
+            err = self._agent_ok(agent, art, b.get("confirm") or {})
+            if err:
+                return self._send(400, {"error": err})
+            try:
+                r = intake.launch_agent(agent, aid, _int(b.get("round")) or art.get("current_round", 1), art.get("title"))
+            except RuntimeError as e:
+                return self._send(400, {"error": str(e)})
+            cloud.record_consent(rd, art, f"{agent}-app", str((b.get("confirm") or {}).get("typed", "")))
+            return self._send(200, r)
         m = re.fullmatch(r"/api/article/([A-Za-z0-9._-]+)/run", p)
         if m:
             aid, check = m.group(1), b.get("check")

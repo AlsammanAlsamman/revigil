@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 (2026-12-02)
+
+- Use your AI app instead of an API key: Revigil opens **Claude Code**, **OpenAI Codex CLI**, or any command-line AI tool you name (Gemini CLI, aider, ...) in a console window inside the article's folder, with a review prompt, as ReviewerManager did. It uses your normal subscription. API keys are now optional, used only for the AI reading inside Revigil.
+- New **Open in an AI app…** button on the article page; the Process step offers every app that is set up.
+- The same safeguards apply to the apps: provider warning (including the consumer terms of personal plans), agreement, per-article confirmation with the journal's name typed, and a record of each use.
+- The review prompt is app-neutral. It uses the workspace's `.claude/skills/peer-review/SKILL.md` when present.
+
 ## 0.2.0 (2026-12-02)
 
 - Optional cloud AI: **Claude** (Anthropic), **ChatGPT** (OpenAI) and **DeepSeek**, with your own API key (`pip install "revigil[cloud]"`, included in `[all]`). Off by default. Each provider needs its own agreement: a provider-specific warning (where the data goes, retention, training), ticked statements and a typed sentence. Every article needs a confirmation that the journal allows it, with the journal's name typed. Each use is recorded in `cloud_ai_log.jsonl` and in the article's `checks/cloud_consent.jsonl`, and a call without consent is refused in code.

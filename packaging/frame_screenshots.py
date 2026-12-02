@@ -17,7 +17,7 @@ CROPS = {  # name: (raw file, (left, top, right, bottom), window title)
     "ai-reading": ("raw-article.png", (36, 902, 1244, 1352), "Local AI reading · nothing leaves your computer"),
     "mail": ("raw-mail.png", (0, 0, 1280, 925), "Revigil · Mail & Web of Science"),
     "local-ai": ("raw-settings.png", (36, 780, 1244, 1328), "Settings · Local AI"),
-    "cloud-providers": ("raw-settings2.png", (36, 1546, 1244, 1948), "Settings · Cloud AI (off by default)"),
+    "cloud-providers": ("raw-settings2.png", (36, 1546, 1244, 2044), "Settings · Cloud AI (off by default)"),
     "cloud-setup": ("raw-csetup-ds.png", (281, 225, 999, 1175), "Setting up a cloud provider · warning, agreement, API key"),
     "cloud-confirm": ("raw-cconfirm.png", (281, 224, 999, 676), "Every article · confirm the journal allows it"),
     "agreement": ("raw-agree.png", (260, 113, 1019, 752), "First start · the reviewer agreement"),
